@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "464607355136",
+    "project_id": "chicky-todoapp",
+    "storage_bucket": "chicky-todoapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:464607355136:android:e1a64d46a967d4d49653e5",
+        "android_client_info": {
+          "package_name": "com.example.todolistapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "464607355136-o0keh05clls0c4k62vd0h5lai8h9270l.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDUIU4COLxay1CQrwraOEuBv5QWnLuJTa4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "464607355136-o0keh05clls0c4k62vd0h5lai8h9270l.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
