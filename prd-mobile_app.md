@@ -172,7 +172,15 @@ Tap notifikasi membuka Detail telur yang bersangkutan.
 | Keluar (logout) | Batalkan semua notifikasi lokal |
 | HP restart | Notifikasi terjadwal dipulihkan lewat boot receiver bawaan plugin (diatur di `AndroidManifest.xml`) |
 
-Setiap telur menyimpan `notifId` (angka acak, dibuat saat telur dibuat). Pengingat memakai `notifId`, deadline memakai `notifId + 1`. `hashCode` dari id dokumen tidak dipakai karena tidak dijamin sama antar-sesi.
+Setiap telur menyimpan `notifId`, dibuat saat telur dibuat. Pengingat memakai `notifId`, deadline memakai `notifId + 1`, dan tunda memakai `notifId + 2`.
+
+Karena satu telur memakai beberapa id berurutan, `notifId` tidak boleh sekadar angka acak: dua telur yang kebetulan mendapat angka berdekatan akan saling menimpa notifikasi, dan membatalkan telur yang satu ikut membatalkan telur yang lain. Aturannya:
+
+- `notifId` selalu **kelipatan 10**, sehingga tiap telur memiliki blok `notifId` sampai `notifId + 9` untuk dirinya sendiri.
+- Nilainya dijamin belum dipakai telur lain milik pengguna yang sama (dicek di `TaskProvider.generateNotifId`).
+- Rentang `990000` ke atas dicadangkan untuk notifikasi uji coba, jadi id telur asli selalu di bawahnya.
+
+`hashCode` dari id dokumen tidak dipakai karena tidak dijamin sama antar-sesi.
 
 ### 8.3 Izin dan batasan Android
 
@@ -290,36 +298,77 @@ Pembagiannya per fitur utuh, bukan per lapisan. Tiap orang menulis UI, state, da
 - **Commit** kecil dan sering, pesan jelas (`feat: tambah form telur`, `fix: notif tidak muncul`).
 - **Log harian** (file `PROGRESS.md`): tiap orang menulis 2-3 baris per hari: apa yang dikerjakan, kendala, rencana besok.
 - **Log vibe coding:** simpan prompt penting dan hasilnya di `AI_LOG.md`, termasuk bagian yang kalian revisi sendiri.
-- **Screenshot** progres di akhir tiap fase (hari 7 dan hari 14).
+- **Screenshot** progres di akhir tiap fase (akhir hari 3 dan hari 7).
 - **Daily sync** 10 menit (chat atau voice).
 
 ## 14. Milestone Harian
 
-Hari 1 dihitung dari hari mulai kalian. Firebase dipakai sejak hari 1, jadi tidak ada tahap migrasi dari penyimpanan lokal. Hari 6-7 dan 13-14 bisa disesuaikan dengan akhir pekan. Bila login Google belum jalan di hari 4, lanjutkan dengan login email dan selesaikan Google secara paralel.
+Target diringkas menjadi **7 hari**, dihitung dari hari mulai kalian. Hari 1 dan 2 sudah berlalu, jadi pengerjaan fitur tersisa di hari 3-6, sementara hari 7 dipakai sepenuhnya untuk integrasi dan finalisasi. Firebase dipakai sejak hari 1, jadi tidak ada tahap migrasi dari penyimpanan lokal.
 
-### Minggu 1: MVP (fitur wajib berjalan end-to-end)
+Aturan penting dari pemadatan ini: **Kriteria Selesai (bagian 16) harus lunas di akhir hari 5.** Hari 6 adalah hari penyangga, isinya menuntaskan sisa hari 3-5 ditambah fitur yang tidak disyaratkan bagian 16. Dengan begitu, bila hari 6 meleset, aplikasi tetap memenuhi kriteria selesai dan tetap bisa direview di hari 7.
 
-| Hari | A: Akun, Task, Kandang | B: Subtask, Detail, Menetas, Profil | C: Notifikasi dan History |
-| --- | --- | --- | --- |
-| **1** (bareng) | Penyetel menyiapkan Firebase (bagian 10). Semua: repo, struktur folder, package, daftar SHA-1, sepakati model dan titik pertemuan. A: inisialisasi Firebase di `main.dart`, model `Task` (`toMap`/`fromMap`) | Model `Subtask`. Mulai generate aset gambar (telur utuh, retak, anak ayam) | Konfigurasi notifikasi Android (manifest, channel, boot receiver). Notifikasi tes muncul di HP asli |
-| **2** | `TaskService` dan `TaskProvider` (stream, tambah, ubah, hapus) dengan akun tes, plus aturan keamanan Firestore | `EggWidget` tahap utuh, retak sedikit, retak banyak, memakai data dummy | `NotificationService`: jadwalkan dan batalkan, notifikasi muncul 1 menit kemudian |
-| **3** | `AuthService`, layar Login dan Daftar (email), AuthGate | Layar Detail Telur: layout, daftar subtask, tambah, centang, hapus (lewat provider) | Fungsi jadwal dari `Task`: pengingat dan deadline dengan `notifId` |
-| **4** | Login Google (SHA-1 semua anggota), pesan error berbahasa Indonesia | Progres dan tahap retakan otomatis dari subtask, bar progres | Pilihan H-menit (5, 10, 30, 60), peringatan bila waktu pengingat sudah lewat |
-| **5** | Kandang: daftar telur, kartu, urutan, state kosong. Form Telur (tambah, edit, hapus) | Tombol Tetaskan dengan konfirmasi, `hatchedAt`, lama mengeram | Batalkan notifikasi saat menetas atau dihapus. Jadwal ulang semua telur saat app dibuka |
-| **6** (ringan) | Hitungan anak ayam hari ini dan reset harian, chip prioritas | Animasi menetas | History dasar: daftar ayam menetas per tanggal |
-| **7** | **Integrasi MVP:** jalankan end-to-end di HP asli, bug bash bersama, tag `v0.1`, screenshot | sama | sama |
+Integrasi dilakukan setiap hari, bukan hanya di hari 7: sebelum mulai ngoding dan sebelum membuka PR, tiap orang menjalankan `git checkout main && git pull` lalu `git merge main` ke branch sendiri. Konflik diselesaikan di branch masing-masing.
 
-### Minggu 2: Fitur tema, tambahan, dan finalisasi
+### Hari 1-2 (sudah berlalu)
 
 | Hari | A: Akun, Task, Kandang | B: Subtask, Detail, Menetas, Profil | C: Notifikasi dan History |
 | --- | --- | --- | --- |
-| **8** | Telur busuk: status, bagian terpisah di Kandang, hitungan "menetas terlambat" | Timer mengeram live dan Detail hanya-baca untuk telur yang sudah menetas | Tombol "Tunda 10 menit" di Detail (notifikasi tunda) |
-| **9** | Validasi form, kasus tepi (tanpa deadline, deadline lewat), banner offline | Profil: nama, dark mode, default pengingat, Keluar (batalkan notifikasi) | History: filter Semua, 7 hari, Bulan ini, label terlambat |
-| **10** | Lupa password, swipe hapus dengan konfirmasi, polish Kandang | Variasi animasi menetas terlambat, polish Detail | Rekor tercepat dan terlama, streak harian |
-| **11** | State kosong, ilustrasi, tema warna konsisten | Perbaikan UI Detail dan Profil | Grafik anak ayam 7 hari (fl\_chart). Opsional: tombol Tunda langsung di notifikasi |
-| **12** | **Tes silang:** tiap orang mengetes fitur orang lain di HP asli dan mencatat bug di GitHub Issues | sama | sama |
-| **13** | Perbaiki bug, rapikan kode (hapus komentar dan kode mati), build APK release (daftarkan SHA release bila Google login dipakai di APK) | Perbaiki bug, lengkapi `PROGRESS.md` dan `AI_LOG.md` | Perbaiki bug, tulis README (cara pakai, screenshot) |
-| **14** | **Final:** tag `v1.0`, siapkan akun dan data contoh untuk demo, latihan presentasi | sama | sama |
+| **1** | Selesai: project Firebase, `flutterfire configure`, repo dan struktur folder, model `Task` dan `Subtask`, inisialisasi Firebase di `main.dart`. Lebih awal dari jadwal: `AuthService`, layar Login, Daftar, Lupa Password, dan AuthGate | Selesai: model `Subtask` disepakati bersama, `EggWidget` tahap utuh, retak 1-3, busuk, dan anak ayam | Selesai: konfigurasi notifikasi Android (manifest, channel, boot receiver), notifikasi tes muncul di HP asli, fallback zona waktu |
+| **2** | Selesai: `TaskService` dan `TaskProvider` (stream, tambah, ubah, hapus), aturan keamanan Firestore terpasang dan diuji, review PR B dan C | Selesai: titik pertemuan subtask di `TaskProvider` (`addSubtask`, `toggleSubtask`, `deleteSubtask`, `hatchTask`) | **Belum terkejar:** `schedule(task)` dan `cancel(task)` belum ada. Dikejar di hari 3 |
+
+### Hari 3-6: pengerjaan fitur
+
+| Hari | A: Akun, Task, Kandang | B: Subtask, Detail, Menetas, Profil | C: Notifikasi dan History |
+| --- | --- | --- | --- |
+| **3** | Kandang sesungguhnya: daftar telur, kartu (judul, sisa waktu, chip prioritas, progres subtask, lama mengeram), urutan sesuai bagian 7, state kosong. Hapus tombol "Telur contoh" sementara | Layar Detail Telur penuh: telur besar, daftar subtask dengan checkbox, tambah dan hapus subtask lewat provider, bar progres, tahap retakan dari `crackStage` | **Mengejar dua hari:** `schedule(task)` dan `cancel(task)`, lalu jadwal dari `Task` (pengingat H-menit dan deadline memakai `notifId`) |
+| **4** | Form Telur: tambah, edit, hapus, validasi judul 1-60 karakter, deadline harus masa depan, pilihan pengingat, prioritas, subtask awal. Memanggil `schedule`/`cancel` milik C | Tombol Tetaskan dengan dialog konfirmasi bila subtask belum selesai, `hatchedAt`, lama mengeram. Memanggil `cancel` saat menetas | Pilihan H-menit (5, 10, 30, 60), peringatan bila waktu pengingat sudah lewat, jadwal ulang semua telur saat app dibuka atau login di perangkat baru |
+| **5** | Hitungan anak ayam hari ini dan reset harian. Telur busuk: status, bagian terpisah di Kandang, hitungan "menetas terlambat" | Animasi menetas (overlay sekitar 2 detik), timer mengeram yang berjalan, Detail hanya-baca untuk telur yang sudah menetas | History: daftar ayam menetas per tanggal, label "terlambat", filter Semua / 7 hari / Bulan ini. Tulis README (cara pakai, screenshot) |
+| **6** (penyangga) | Menuntaskan sisa hari 3-5. Lalu: validasi form dan kasus tepi, swipe hapus dengan konfirmasi, state kosong dan ilustrasi, tema warna konsisten, banner offline | Menuntaskan sisa hari 3-5. Lalu: Profil (nama, Keluar beserta pembatalan notifikasi, dark mode, default pengingat) dan `settings_provider` | Menuntaskan sisa hari 3-5. Lalu: tombol "Tunda 10 menit" di Detail, rekor tercepat dan terlama, streak harian |
+
+### Hari 7: integrasi dan final (bertiga)
+
+| Sesi | Isi |
+| --- | --- |
+| **Pagi** | Jalankan end-to-end di HP asli. Periksa Kriteria Selesai (bagian 16) satu per satu dan centang. Uji isolasi data dengan dua akun berbeda. Uji notifikasi pengingat dan deadline muncul tepat waktu, lalu batal saat telur menetas dan saat dihapus |
+| **Siang** | Tes silang: tiap orang mengetes fitur orang lain di HP asli, bug dicatat di GitHub Issues. Bug bash bersama, perbaikan lewat branch kecil dan PR |
+| **Sore** | `dart format .`, hapus kode mati dan komentar sisa. Lengkapi `PROGRESS.md` dan `AI_LOG.md`, pastikan README berisi screenshot. Daftarkan SHA-1 release bila login Google dipakai di APK, build APK release, tag `v1.0`, siapkan akun dan data contoh untuk demo |
+
+### Yang dipotong dari rencana 14 hari
+
+Dipotong mengikuti urutan paling bawah di bagian 15, sehingga tidak ada fitur wajib maupun login yang hilang dan Kriteria Selesai tetap utuh:
+
+- Grafik anak ayam 7 hari terakhir (`fl_chart`) di History.
+- Tombol Tunda langsung dari notifikasi (sudah ditandai opsional sejak awal).
+- Variasi animasi khusus untuk menetas terlambat. Cukup dibedakan lewat teks dan warna pada animasi yang sama.
+- Polish UI beriterasi dan hari tes silang terpisah. Keduanya dilipat ke hari 7.
+
+### Urutan potong bila hari 6 meleset
+
+Potong dari atas, jangan dari bawah:
+
+1. Streak harian dan rekor tercepat/terlama.
+2. Dark mode dan default pengingat di Profil (nama dan tombol Keluar tetap wajib).
+3. Tombol "Tunda 10 menit".
+4. Banner offline.
+5. Filter History (daftar menetas per tanggal tetap wajib).
+
+### Status verifikasi di perangkat asli
+
+Sudah terbukti jalan di HP Android asli (Xiaomi, hari 2):
+
+- **Login Google.** SHA-1 debug ketiga anggota terdaftar, ketiganya Editor di Firebase Console, dan `signInWithGoogle()` berhasil sampai masuk ke aplikasi. Tidak ada lagi blokade yang menghalangi hari 3.
+- **Notifikasi tes** (`show`) muncul di HP, diuji sejak hari 1.
+- **Pengingat H-menit dan deadline muncul tepat waktu**, lewat tombol "Uji jadwal" di tab History. Keduanya muncul sesuai jadwal (1 menit dan 2 menit). Ini tidak bisa dibuktikan di Chrome karena `zonedSchedule()` melempar `UnsupportedError` di web.
+
+Belum terbukti dan masih harus diuji di HP asli:
+
+- **Notifikasi batal saat telur menetas dan saat dihapus** (Bagian 8.2). Menunggu Form Telur dan tombol Tetaskan di hari 4.
+- **Perilaku izin di Android 13 ke atas.** Perangkat uji saat ini Android 11, sehingga izin runtime `POST_NOTIFICATIONS` (Android 13) dan izin alarm tepat waktu (Android 12) tidak pernah diminta: `requestPermission()` dan `canScheduleExactNotifications()` sama-sama jatuh ke nilai bawaan `true`. Justru jalur inilah yang paling sering gagal menurut Bagian 15. Wajib diuji ulang di HP B atau C bila ada yang bersistem Android 12 ke atas, paling lambat hari 7.
+- **Isolasi data antar akun** dengan dua akun berbeda. Dijadwalkan hari 7.
+
+SHA-1 *release* adalah hal terpisah dan baru dibutuhkan saat build APK release di hari 7.
+
+Catatan lingkungan: Android SDK di mesin penyetel terpasang lewat Homebrew di `/opt/homebrew/share/android-commandlinetools`, bukan `~/Library/Android/sdk`, dan `platform-tools` tidak ada di PATH. Flutter tetap menemukannya, tetapi `adb` harus dipanggil dengan path lengkap.
 
 ## 15. Titik Rawan dan Antisipasi
 
