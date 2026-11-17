@@ -15,3 +15,16 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
   - Perbaikan inisialisasi Firebase dan `MultiProvider` di `main.dart` agar rute navigasi aplikasi berjalan tanpa exception.
 - **Revisi Mandiri:**
   - Menyesuaikan proporsi ukuran dinamis (`size`) pada `EggWidget` agar konsisten saat digunakan di kartu maupun layar detail.
+  - Memastikan model `Subtask` di `lib/models/subtask.dart` selaras dengan kebutuhan detail telur dan aturan bisnis PRD.
+
+---
+
+## Orang C — Notifikasi dan History
+
+### Hari 1 — 16 November 2026
+
+**Prompt:** Buat `NotificationService` untuk inisialisasi `flutter_local_notifications`, timezone perangkat, channel "Pengingat Telur", permintaan izin Android 13, dan notifikasi tes. Tambahkan tombol tes sementara di tab History.
+
+**Hasil:** Service, ikon notifikasi Android, inisialisasi di `main.dart`, dan tombol tes di History.
+
+**Revisi manual:** Menyesuaikan API `flutter_local_notifications` 22.3.3 yang memakai named parameter, memilih drawable `ic_notification`, dan memisahkan permintaan izin dari penjadwalan. Menambahkan fallback `Etc/GMT` karena emulator mengembalikan nama zona waktu `GMT` yang tidak ada di database `timezone`.
