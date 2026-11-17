@@ -9,6 +9,9 @@ import 'services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   await NotificationService.instance.init();
   await initializeDateFormatting('id_ID');
   runApp(const KandangTelurApp());
@@ -24,6 +27,15 @@ class KandangTelurApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Kandang Telur',
         debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorSchemeSeed: Colors.orange,
+          useMaterial3: true,
+        ),
+        home: const SplashGate(),
+      ),
+    );
+  }
+}
         theme: ThemeData(colorSchemeSeed: Colors.orange, useMaterial3: true),
         home: const FirebaseInitializer(),
       ),
