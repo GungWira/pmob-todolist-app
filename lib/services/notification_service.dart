@@ -27,7 +27,7 @@ class NotificationService {
 
     tz.initializeTimeZones();
     final timezone = await FlutterTimezone.getLocalTimezone();
-    tz.setLocalLocation(tz.getLocation(timezone.identifier));
+    tz.setLocalLocation(_resolveLocation(timezone.identifier));
 
     await _plugin.initialize(
       settings: const InitializationSettings(
@@ -45,6 +45,17 @@ class NotificationService {
     );
 
     _initialized = true;
+  }
+
+  tz.Location _resolveLocation(String identifier) {
+    for (final name in [identifier, 'Etc/$identifier']) {
+      try {
+        return tz.getLocation(name);
+      } on tz.LocationNotFoundException {
+        continue;
+      }
+    }
+    return tz.getLocation('Etc/UTC');
   }
 
   Future<bool> requestPermission() async {
