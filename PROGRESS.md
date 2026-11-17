@@ -19,5 +19,6 @@ Format pencatatan per anggota tim (2-3 baris per hari: apa yang dikerjakan, kend
 
 - Menambahkan `NotificationService`: inisialisasi timezone, channel "Pengingat Telur", izin notifikasi Android 13, dan notifikasi tes.
 - Menambahkan ikon notifikasi Android `ic_notification.xml` dan tombol "Tes notifikasi" sementara di tab History.
-- Kendala: Android SDK belum terpasang di laptop pengembangan, jadi verifikasi di HP asli menyusul.
+- Build APK debug berhasil dan notifikasi tes sudah muncul di emulator Android setelah izin notifikasi diberikan.
+- Memperbaiki zona waktu emulator `GMT` yang tidak dikenali database timezone dengan fallback `Etc/GMT`.
 - Rencana besok: penjadwalan pengingat H-menit dan deadline dari model `Task`.

@@ -24,4 +24,4 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
 
 **Hasil:** Service, ikon notifikasi Android, inisialisasi di `main.dart`, dan tombol tes di History.
 
-**Revisi manual:** Menyesuaikan API `flutter_local_notifications` 22.3.3 yang memakai named parameter, memilih drawable `ic_notification`, dan memisahkan permintaan izin dari penjadwalan.
+**Revisi manual:** Menyesuaikan API `flutter_local_notifications` 22.3.3 yang memakai named parameter, memilih drawable `ic_notification`, dan memisahkan permintaan izin dari penjadwalan. Menambahkan fallback `Etc/GMT` karena emulator mengembalikan nama zona waktu `GMT` yang tidak ada di database `timezone`.
