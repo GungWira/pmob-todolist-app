@@ -103,7 +103,15 @@ class TaskProvider extends ChangeNotifier {
     await updateTask(task.copyWith(hatchedAt: DateTime.now()));
   }
 
-  int generateNotifId() => Random().nextInt(100000);
+  int generateNotifId() {
+    final used = _tasks.map((t) => t.notifId).toSet();
+    final random = Random();
+    int id;
+    do {
+      id = random.nextInt(99000) * 10;
+    } while (used.contains(id));
+    return id;
+  }
 
   Task _requireTask(String taskId) {
     final index = _tasks.indexWhere((t) => t.id == taskId);
