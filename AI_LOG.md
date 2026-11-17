@@ -29,6 +29,19 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
 - Belum memanggil penjadwalan notifikasi, karena `schedule(task)`/`cancel(task)` milik Orang C baru dijadwalkan hari 3.
 - Mengembalikan perubahan `dart format` pada lima file yang tidak tersentuh pekerjaan ini, agar diff tetap bersih dan permukaan konflik tidak melebar.
 
+### Sesi 3: Review dan Perbaikan Titik Pertemuan Subtask (Hari 2)
+
+**Prompt:** "Review PR dari Orang B, lalu pull ke branch saya dan perbaiki temuannya."
+
+**Hasil:** Review menemukan enam hal: `hatchTask` tanpa pengaman telur yang sudah menetas, `id` subtask tanpa jaminan unik, batas 10 subtask yang gagal tanpa pesan, validasi judul subtask yang belum ada, empat method yang `return` diam-diam saat telur tidak ditemukan, dan risiko lost update dari penulisan ulang seluruh array `subtasks`.
+
+**Revisi manual:**
+- Mengubah tanda tangan `addSubtask(taskId, Subtask)` menjadi `addSubtask(taskId, String title)` supaya `id` digenerate di dalam provider. Pemilik data yang menjaga keunikan id, bukan pemanggil — alternatifnya (menerima `Subtask` lalu mengabaikan `id`-nya) menyesatkan pembaca kode.
+- Batas 10 subtask dan validasi judul 1-60 karakter sekarang melempar `StateError` berbahasa Indonesia, bukan `return` kosong, agar UI bisa menampilkannya sesuai PRD Bagian 7.
+- `hatchTask` memilih `return` diam-diam, bukan melempar, saat telur sudah menetas. Animasi menetas berjalan ~2 detik (Bagian 6.7) sehingga tekan ganda itu wajar; menetaskan harus idempoten, bukan memunculkan error ke peternak.
+- Menolak memperbaiki risiko lost update. Penulisan ulang seluruh array sudah sesuai Bagian 9 ("satu penulisan menyimpan semuanya"), dan transaksi Firestore hanya menambah kerumitan untuk app satu pengguna satu perangkat.
+- Tidak menyentuh `hatchTask` untuk pembatalan notifikasi, karena `cancel()` milik Orang C baru dijadwalkan hari 3.
+
 ---
 
 ## Log Anggota B

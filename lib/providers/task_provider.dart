@@ -68,45 +68,53 @@ class TaskProvider extends ChangeNotifier {
     return _taskService.deleteTask(_requireUid(), taskId);
   }
 
-  Future<void> addSubtask(String taskId, Subtask subtask) async {
-    final taskIndex = _tasks.indexWhere((t) => t.id == taskId);
-    if (taskIndex == -1) return;
-    final task = _tasks[taskIndex];
-    if (task.subtasks.length >= 10) return;
-    final updatedSubtasks = List<Subtask>.from(task.subtasks)..add(subtask);
-    await updateTask(task.copyWith(subtasks: updatedSubtasks));
+  Future<void> addSubtask(String taskId, String title) async {
+    final task = _requireTask(taskId);
+    final trimmed = title.trim();
+    if (trimmed.isEmpty || trimmed.length > 60) {
+      throw StateError('Judul subtask harus 1 sampai 60 karakter.');
+    }
+    if (task.subtasks.length >= 10) {
+      throw StateError('Satu telur maksimal 10 subtask.');
+    }
+    final subtask = Subtask(id: _newSubtaskId(), title: trimmed);
+    await updateTask(task.copyWith(subtasks: [...task.subtasks, subtask]));
   }
 
   Future<void> toggleSubtask(String taskId, String subtaskId) async {
-    final taskIndex = _tasks.indexWhere((t) => t.id == taskId);
-    if (taskIndex == -1) return;
-    final task = _tasks[taskIndex];
-    final updatedSubtasks = task.subtasks.map((s) {
-      if (s.id == subtaskId) {
-        return s.copyWith(done: !s.done);
-      }
-      return s;
-    }).toList();
+    final task = _requireTask(taskId);
+    final updatedSubtasks = task.subtasks
+        .map((s) => s.id == subtaskId ? s.copyWith(done: !s.done) : s)
+        .toList();
     await updateTask(task.copyWith(subtasks: updatedSubtasks));
   }
 
   Future<void> deleteSubtask(String taskId, String subtaskId) async {
-    final taskIndex = _tasks.indexWhere((t) => t.id == taskId);
-    if (taskIndex == -1) return;
-    final task = _tasks[taskIndex];
-    final updatedSubtasks =
-        task.subtasks.where((s) => s.id != subtaskId).toList();
+    final task = _requireTask(taskId);
+    final updatedSubtasks = task.subtasks
+        .where((s) => s.id != subtaskId)
+        .toList();
     await updateTask(task.copyWith(subtasks: updatedSubtasks));
   }
 
   Future<void> hatchTask(String taskId) async {
-    final taskIndex = _tasks.indexWhere((t) => t.id == taskId);
-    if (taskIndex == -1) return;
-    final task = _tasks[taskIndex];
+    final task = _requireTask(taskId);
+    if (task.isHatched) return;
     await updateTask(task.copyWith(hatchedAt: DateTime.now()));
   }
 
   int generateNotifId() => Random().nextInt(100000);
+
+  Task _requireTask(String taskId) {
+    final index = _tasks.indexWhere((t) => t.id == taskId);
+    if (index == -1) {
+      throw StateError('Telur tidak ditemukan: $taskId');
+    }
+    return _tasks[index];
+  }
+
+  String _newSubtaskId() =>
+      '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(10000)}';
 
   String _requireUid() {
     final uid = _uid;
