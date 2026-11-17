@@ -22,10 +22,15 @@ Format pencatatan per anggota tim (2-3 baris per hari: apa yang dikerjakan, kend
 
 ## Anggota B (Subtask, Detail, Menetas, Profil)
 
-### Hari 1
+### Hari 1 — 16 November 2026
 - **Dikerjakan:** Mempelajari PRD dan menyepakati model `Subtask` bersama tim. Menyiapkan daftar SHA-1 debug keystore untuk Google Firebase Auth. Membuat komponen aset visual telur (`EggWidget` di `lib/widgets/egg_widget.dart`) dengan tahapan cangkang utuh, retak sedikit (tahap 1), retak banyak (tahap 2), retak penuh (tahap 3), telur busuk, serta karakter anak ayam.
 - **Kendala:** Menentukan styling visual dan kurva retakan CustomPainter agar proporsional dan responsif di berbagai ukuran.
-- **Rencana Besok:** Mengembangkan layar `DetailScreen` untuk menampilkan telur dan daftar subtask.
+- **Rencana Besok:** Integrasi titik temu subtask & hatch pada `TaskProvider`, serta pengujian visual telur.
+
+### Hari 2 — 17 November 2026
+- **Dikerjakan:** Menyelaraskan branch dengan perubahan terbaru dari `main` (`git pull origin main`), mengintegrasikan titik temu Orang B pada `TaskProvider` dengan menambahkan method pengelolaan subtask (`addSubtask`, `toggleSubtask`, `deleteSubtask`) dan penetasan telur (`hatchTask`). Menguji komponen visual `EggWidget` pada berbagai tahapan progres (utuh, retak 1-3, busuk, menetas normal/terlambat).
+- **Kendala:** Tidak ada kendala berarti; integrasi dengan `TaskProvider` dari Orang A berjalan mulus dan lolos analisis statis tanpa error.
+- **Rencana Besok:** Mengembangkan layar `DetailScreen` secara penuh (tampilan telur besar, daftar interaktif subtask, progress bar, dan tombol tetaskan).
 
 ---
 

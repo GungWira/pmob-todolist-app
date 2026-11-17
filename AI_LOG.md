@@ -44,6 +44,16 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
   - Menyesuaikan proporsi ukuran dinamis (`size`) pada `EggWidget` agar konsisten saat digunakan di kartu maupun layar detail.
   - Memastikan model `Subtask` di `lib/models/subtask.dart` selaras dengan kebutuhan detail telur dan aturan bisnis PRD.
 
+### Sesi 2: Titik Temu TaskProvider & Manajemen Subtask (Hari 2)
+- **Prompt:**
+  > "Lakukan git pull origin main sesuai arahan Orang A, lalu lengkapi titik temu Orang B pada TaskProvider dengan method addSubtask, toggleSubtask, deleteSubtask, dan hatchTask sesuai PRD Bagian 11."
+- **Hasil AI:**
+  - `git pull origin main` berhasil menggabungkan perubahan `TaskProvider` dari Orang A dan `NotificationService` dari Orang C tanpa konflik.
+  - Method `addSubtask`, `toggleSubtask`, `deleteSubtask`, dan `hatchTask` berhasil ditambahkan ke `lib/providers/task_provider.dart`.
+- **Revisi Mandiri:**
+  - Memastikan validasi batas maksimal 10 subtask terjaga di level provider (`task.subtasks.length >= 10`).
+  - Memverifikasi bahwa setiap perubahan subtask dan penetasan telur langsung memicu `updateTask()` ke Firestore.
+
 ---
 
 ## Orang C — Notifikasi dan History

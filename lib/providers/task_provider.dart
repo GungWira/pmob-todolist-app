@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
+import '../models/subtask.dart';
 import '../models/task.dart';
 import '../services/task_service.dart';
 
@@ -65,6 +66,44 @@ class TaskProvider extends ChangeNotifier {
 
   Future<void> deleteTask(String taskId) {
     return _taskService.deleteTask(_requireUid(), taskId);
+  }
+
+  Future<void> addSubtask(String taskId, Subtask subtask) async {
+    final taskIndex = _tasks.indexWhere((t) => t.id == taskId);
+    if (taskIndex == -1) return;
+    final task = _tasks[taskIndex];
+    if (task.subtasks.length >= 10) return;
+    final updatedSubtasks = List<Subtask>.from(task.subtasks)..add(subtask);
+    await updateTask(task.copyWith(subtasks: updatedSubtasks));
+  }
+
+  Future<void> toggleSubtask(String taskId, String subtaskId) async {
+    final taskIndex = _tasks.indexWhere((t) => t.id == taskId);
+    if (taskIndex == -1) return;
+    final task = _tasks[taskIndex];
+    final updatedSubtasks = task.subtasks.map((s) {
+      if (s.id == subtaskId) {
+        return s.copyWith(done: !s.done);
+      }
+      return s;
+    }).toList();
+    await updateTask(task.copyWith(subtasks: updatedSubtasks));
+  }
+
+  Future<void> deleteSubtask(String taskId, String subtaskId) async {
+    final taskIndex = _tasks.indexWhere((t) => t.id == taskId);
+    if (taskIndex == -1) return;
+    final task = _tasks[taskIndex];
+    final updatedSubtasks =
+        task.subtasks.where((s) => s.id != subtaskId).toList();
+    await updateTask(task.copyWith(subtasks: updatedSubtasks));
+  }
+
+  Future<void> hatchTask(String taskId) async {
+    final taskIndex = _tasks.indexWhere((t) => t.id == taskId);
+    if (taskIndex == -1) return;
+    final task = _tasks[taskIndex];
+    await updateTask(task.copyWith(hatchedAt: DateTime.now()));
   }
 
   int generateNotifId() => Random().nextInt(100000);
