@@ -43,3 +43,10 @@ Format pencatatan per anggota tim (2-3 baris per hari: apa yang dikerjakan, kend
 - Build APK debug berhasil dan notifikasi tes sudah muncul di emulator Android setelah izin notifikasi diberikan.
 - Memperbaiki zona waktu emulator `GMT` yang tidak dikenali database timezone dengan fallback `Etc/GMT`.
 - Rencana besok: penjadwalan pengingat H-menit dan deadline dari model `Task`.
+
+### Hari 2 — 17 November 2026
+
+- Menambahkan `NotificationService.schedule(Task)` dan `cancel(Task)`: membatalkan notifikasi lama, menjadwalkan pengingat dengan `notifId` dan deadline dengan `notifId + 1`, melewati waktu yang sudah lewat, serta menyediakan `cancelAll()` untuk logout.
+- Menambahkan pemilihan alarm tepat waktu dengan fallback ke penjadwalan tidak tepat bila izin alarm Android 12+ belum diberikan, serta helper `reminderAt` dan `isReminderMissed` untuk validasi form.
+- Menambahkan tombol uji sementara di History untuk menjadwalkan pengingat 1 menit dan deadline 2 menit. Di emulator, kedua notifikasi muncul saat app di background dengan judul dan isi sesuai PRD, lalu tombol batal menghapus notifikasi beserta alarm terjadwal.
+- Rencana besok: memanggil `schedule` dan `cancel` dari `TaskProvider` saat telur dibuat, diedit, dihapus, atau menetas.

@@ -78,3 +78,15 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
 **Hasil:** Service, ikon notifikasi Android, inisialisasi di `main.dart`, dan tombol tes di History.
 
 **Revisi manual:** Menyesuaikan API `flutter_local_notifications` 22.3.3 yang memakai named parameter, memilih drawable `ic_notification`, dan memisahkan permintaan izin dari penjadwalan. Menambahkan fallback `Etc/GMT` karena emulator mengembalikan nama zona waktu `GMT` yang tidak ada di database `timezone`.
+
+### Sesi 2: Penjadwalan dan Pembatalan Notifikasi (Hari 2)
+
+**Prompt:** Setelah `git pull origin main`, lanjutkan milestone Hari 2: implementasikan `schedule(Task)` dan `cancel(Task)` dengan pengingat H-menit dan deadline, lalu buktikan notifikasi muncul 1 menit kemudian di emulator.
+
+**Hasil:** `schedule(Task)` membatalkan notifikasi lama lalu menjadwalkan pengingat pada `notifId` dan deadline pada `notifId + 1`, hanya untuk waktu yang masih di masa depan. `cancel(Task)` menghapus pengingat, deadline, dan slot tunda, sedangkan `cancelAll()` disiapkan untuk logout. Tombol uji sementara di History menjadwalkan pengingat 1 menit dan deadline 2 menit. Keduanya muncul saat app di background dengan teks sesuai PRD, dan tombol batal menghapus notifikasi serta alarmnya.
+
+**Revisi manual:**
+- Memilih `exactAllowWhileIdle` bila `canScheduleExactNotifications()` mengizinkan, lalu jatuh ke `inexactAllowWhileIdle` bila izin alarm belum ada atau sempat dicabut. Ini mengikuti PRD Bagian 8.3 agar pengingat tetap berjalan meski bisa terlambat beberapa menit.
+- Melewati pengingat yang waktunya sudah lewat, bukan menjadwalkannya ke masa lalu. `reminderAt` dan `isReminderMissed` disiapkan agar form bisa menampilkan peringatan sesuai PRD Bagian 7.
+- Memakai `tz.TZDateTime.from(at, tz.local)` supaya waktu dari Firestore tetap mengikuti zona waktu perangkat setelah zaman waktu diinisialisasi.
+- Belum memanggil `schedule` dan `cancel` dari `TaskProvider` karena integrasi tersebut dijadwalkan Hari 3. Tombol uji di History bersifat sementara.
