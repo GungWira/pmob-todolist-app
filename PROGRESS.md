@@ -4,6 +4,22 @@ Format pencatatan per anggota tim (2-3 baris per hari: apa yang dikerjakan, kend
 
 ---
 
+## Orang A — Akun, Task, dan Kandang
+
+### Hari 1 — 16 November 2026
+
+- **Dikerjakan:** Menyiapkan project Firebase `chicky-todoapp` (Auth Email/Password dan Google, Firestore, security rules per pengguna), menjalankan `flutterfire configure`, serta membuat repo GitHub beserta struktur folder dan daftar package. Membuat model `Task` dan `Subtask`, inisialisasi Firebase di `main.dart`, lalu menyelesaikan `AuthService`, `AuthProvider`, layar Login, Daftar, Lupa Password, dan AuthGate.
+- **Kendala:** Tiga hambatan besar. (1) Security rules masih bawaan locked mode `allow read, write: if false`, sehingga pendaftaran akun menggantung tanpa pesan error dan koleksi `users` tidak pernah terbentuk — baru ketahuan lewat Rules Playground. (2) Build Android gagal total karena Kotlin 2.2.20 tidak kompatibel dengan `firebase-auth` 25.0.0 yang butuh metadata 2.4.0; dinaikkan ke 2.4.0 dan DSL `kotlinOptions` dimigrasikan ke `compilerOptions`. (3) `google_sign_in` v7 mewajibkan `initialize()` dipanggil sebelum `authenticate()`, yang sebelumnya terlewat.
+- **Rencana Besok:** `TaskService` dan `TaskProvider` (stream, tambah, ubah, hapus) sebagai titik pertemuan untuk B dan C.
+
+### Hari 2 — 17 November 2026
+
+- **Dikerjakan:** Membuat `TaskService` (stream `users/{uid}/tasks` terurut `createdAt` dan CRUD) serta `TaskProvider` (`tasks`, `loading`, `error`, `listenToTasks`, `stopListening`, CRUD, `generateNotifId`). Provider didaftarkan di `MultiProvider` dan stream dinyalakan/dimatikan mengikuti status login di `SplashGate`. Menambahkan daftar telur sementara di tab Kandang untuk menguji CRUD dengan akun tes. Mereview PR notifikasi dari Orang C.
+- **Kendala:** Setelah PR Orang C ter-merge, `main.dart` memanggil `NotificationService.init()` tanpa pengaman. Karena `flutter_local_notifications` tidak mendukung web, `main()` gagal sebelum `runApp()` dan app menjadi halaman kosong di Chrome — satu-satunya runtime yang tersedia karena belum ada perangkat Android. Diperbaiki dengan membungkusnya `try/catch`.
+- **Rencana Besok:** Form Telur dan tampilan Kandang sesungguhnya (lebih awal dari jadwal, karena target hari 3 sudah selesai di hari 1), serta menguji login Google di HP Android asli.
+
+---
+
 ## Anggota B (Subtask, Detail, Menetas, Profil)
 
 ### Hari 1

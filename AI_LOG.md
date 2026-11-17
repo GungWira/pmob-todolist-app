@@ -4,6 +4,33 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
 
 ---
 
+## Orang A — Akun, Task, dan Kandang
+
+### Sesi 1: Setup Firebase, Kerangka Project, dan Autentikasi (Hari 1)
+
+**Prompt:** "Baca PRD, cek kondisi project, dan perkirakan saya ada di langkah mana. Lalu rapikan jadi setup awal saja supaya rekan tim bisa mulai mengerjakan bagiannya masing-masing, pastikan `flutter run` jalan tanpa error."
+
+**Hasil:** Pemeriksaan menemukan konfigurasi Firebase sudah terpasang tetapi SHA-1 belum terdaftar, dan beberapa fitur milik anggota lain sudah terlanjur dibuat. Kode dipangkas menjadi kerangka berisi inisialisasi Firebase, model, autentikasi, dan shell tiga tab kosong. `AuthService` diperbaiki agar memanggil `GoogleSignIn.initialize(serverClientId: ...)` sebelum `authenticate()`, sesuai API v7.
+
+**Revisi manual:**
+- Memutuskan menghapus seluruh fitur yang sudah terlanjur dibuat, **termasuk bagian saya sendiri**, agar setiap anggota benar-benar menulis fiturnya sendiri sesuai PRD Bagian 2 dan 11. Login dan Daftar sengaja dipertahankan karena tanpa itu rekan tim tidak bisa masuk untuk menguji pekerjaannya.
+- Menolak langkah wizard Firebase Console yang menyuruh menambahkan `firebase-bom` ke `build.gradle.kts`. Instruksi itu untuk Android native; di Flutter versi SDK diatur oleh package di `pubspec.yaml` dan penambahan manual justru menimbulkan bentrok versi.
+- Mendiagnosis sendiri penyebab pendaftaran akun yang menggantung. Dugaan awal (nama database bukan `(default)`) terbantah setelah dicek di console, lalu Rules Playground menunjukkan rules masih `allow read, write: if false`. Diganti dengan aturan per pengguna dari PRD Bagian 9 dan diverifikasi ulang lewat pendaftaran akun nyata.
+
+### Sesi 2: TaskService dan TaskProvider (Hari 2)
+
+**Prompt:** "Kerjakan todo hari ini bagian saya."
+
+**Hasil:** `TaskService` dengan satu stream `users/{uid}/tasks` terurut `createdAt` dan CRUD, serta `TaskProvider` dengan `tasks`, `loading`, `error`, `listenToTasks`, `stopListening`, CRUD, dan `generateNotifId`. Provider dihubungkan ke `MultiProvider` dan siklus hidup stream mengikuti status login di `SplashGate`.
+
+**Revisi manual:**
+- `uid` disimpan di dalam provider, tidak dioper pada setiap pemanggilan, supaya B dan C cukup memanggil `addTask(task)` tanpa perlu tahu uid. Pemanggilan sebelum `listenToTasks` melempar `StateError` yang jelas, bukan menulis ke lokasi yang salah.
+- **Tidak** menambahkan `addSubtask`, `toggleSubtask`, dan `hatch` meskipun mudah dikerjakan sekalian, karena PRD Bagian 11 menugaskannya ke Orang B lewat PR terpisah.
+- Belum memanggil penjadwalan notifikasi, karena `schedule(task)`/`cancel(task)` milik Orang C baru dijadwalkan hari 3.
+- Mengembalikan perubahan `dart format` pada lima file yang tidak tersentuh pekerjaan ini, agar diff tetap bersih dan permukaan konflik tidak melebar.
+
+---
+
 ## Log Anggota B
 
 ### Sesi 1: Penyiapan Lingkungan, Model Subtask, & Keystore SHA-1 (Hari 1)
