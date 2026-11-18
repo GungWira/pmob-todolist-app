@@ -37,7 +37,10 @@ Format pencatatan per anggota tim (2-3 baris per hari: apa yang dikerjakan, kend
 ### Hari 2 — 17 November 2026
 - **Dikerjakan:** Menyelaraskan branch dengan perubahan terbaru dari `main` (`git pull origin main`), mengintegrasikan titik temu Orang B pada `TaskProvider` dengan menambahkan method pengelolaan subtask (`addSubtask`, `toggleSubtask`, `deleteSubtask`) dan penetasan telur (`hatchTask`). Menguji komponen visual `EggWidget` pada berbagai tahapan progres (utuh, retak 1-3, busuk, menetas normal/terlambat).
 - **Kendala:** Tidak ada kendala berarti; integrasi dengan `TaskProvider` dari Orang A berjalan mulus dan lolos analisis statis tanpa error.
-- **Rencana Besok:** Mengembangkan layar `DetailScreen` secara penuh (tampilan telur besar, daftar interaktif subtask, progress bar, dan tombol tetaskan).
+### Hari 3 — 18 November 2026
+- **Dikerjakan:** Menyelaraskan branch dengan `main` terbaru (`git pull origin main`). Membangun layar `DetailScreen` utuh (`lib/screens/detail_screen.dart`): menampilkan visual telur besar (`EggWidget`), informasi detail (tanggal dibuat, deadline, prioritas, lama mengeram), daftar subtask interaktif dengan checkbox, tambah subtask inline (maksimal 10), hapus subtask, serta progress bar retakan otomatis. Mengintegrasikan navigasi tap kartu di `KandangScreen` ke `DetailScreen` dan tombol edit ke `TaskFormScreen`.
+- **Kendala:** Menyesuaikan tanda tangan method `addSubtask(taskId, title)` pada `TaskProvider` dari Orang A yang menggenerasi id subtask secara otomatis.
+- **Rencana Besok:** Menyempurnakan tombol Tetaskan, pencatatan `hatchedAt`, durasi pengeraman, animasi menetas (`HatchAnimation`), dan mode read-only untuk telur yang sudah menetas.
 
 ---
 

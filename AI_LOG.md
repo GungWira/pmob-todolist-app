@@ -82,6 +82,16 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
   - Memastikan validasi batas maksimal 10 subtask terjaga di level provider (`task.subtasks.length >= 10`).
   - Memverifikasi bahwa setiap perubahan subtask dan penetasan telur langsung memicu `updateTask()` ke Firestore.
 
+### Sesi 3: Layar Detail Telur & Interaktivitas Subtask (Hari 3)
+- **Prompt:**
+  > "Lakukan git pull origin main dari pembaruan PRD 7 hari Orang A, lalu bangun DetailScreen utuh di lib/screens/detail_screen.dart dengan EggWidget besar, list subtask ber-checkbox, input tambah subtask, hapus subtask, dan bar progres retakan, serta hubungkan dengan TaskProvider."
+- **Hasil AI:**
+  - `DetailScreen` terhubung secara reaktif dengan `TaskProvider` (`tasks.firstWhere`), menampilkan visual `EggWidget` besar (130px), rincian status & waktu, progress bar dinamis, dan pengelolaan subtask interaktif.
+  - Tautan navigasi kartu di `coop_screen.dart` diperbarui ke `_openDetail(task)`.
+- **Revisi Mandiri:**
+  - Menghapus import tak terpakai dan menyesuaikan pemanggilan `addSubtask(task.id, text)` agar serasi dengan skema id unik otomatis dari `TaskProvider`.
+  - Memastikan `dart analyze lib` lulus 100% tanpa ada warning maupun error.
+
 ---
 
 ## Orang C — Notifikasi dan History

@@ -9,6 +9,7 @@ import '../widgets/task_card.dart';
 import 'history_screen.dart';
 import 'profile_screen.dart';
 import 'task_form_screen.dart';
+import 'detail_screen.dart';
 
 class CoopScreen extends StatefulWidget {
   const CoopScreen({super.key});
@@ -89,6 +90,12 @@ class _KandangScreenState extends State<KandangScreen> {
     Navigator.of(
       context,
     ).push(MaterialPageRoute(builder: (_) => TaskFormScreen(task: task)));
+  }
+
+  void _openDetail(Task task) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => DetailScreen(initialTask: task)));
   }
 
   Future<bool> _confirmDelete(Task task) async {
@@ -215,7 +222,7 @@ class _KandangScreenState extends State<KandangScreen> {
         ),
         child: Icon(Icons.delete, color: scheme.onErrorContainer),
       ),
-      child: TaskCard(task: task, onTap: () => _openForm(task)),
+      child: TaskCard(task: task, onTap: () => _openDetail(task)),
     );
   }
 
