@@ -56,6 +56,26 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  String newSubtaskId() =>
+      '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(10000)}';
+
+  List<Task> get coopTasks {
+    final list = _tasks.where((t) => !t.isHatched).toList();
+    list.sort((a, b) {
+      final aDue = a.dueAt;
+      final bDue = b.dueAt;
+      if (aDue == null && bDue == null) {
+        return b.priority.compareTo(a.priority);
+      }
+      if (aDue == null) return 1;
+      if (bDue == null) return -1;
+      final byDue = aDue.compareTo(bDue);
+      if (byDue != 0) return byDue;
+      return b.priority.compareTo(a.priority);
+    });
+    return List.unmodifiable(list);
+  }
+
   Future<String> addTask(Task task) {
     return _taskService.addTask(_requireUid(), task);
   }
@@ -77,7 +97,7 @@ class TaskProvider extends ChangeNotifier {
     if (task.subtasks.length >= 10) {
       throw StateError('Satu telur maksimal 10 subtask.');
     }
-    final subtask = Subtask(id: _newSubtaskId(), title: trimmed);
+    final subtask = Subtask(id: newSubtaskId(), title: trimmed);
     await updateTask(task.copyWith(subtasks: [...task.subtasks, subtask]));
   }
 
@@ -120,9 +140,6 @@ class TaskProvider extends ChangeNotifier {
     }
     return _tasks[index];
   }
-
-  String _newSubtaskId() =>
-      '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(10000)}';
 
   String _requireUid() {
     final uid = _uid;

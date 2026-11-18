@@ -316,41 +316,53 @@ Integrasi dilakukan setiap hari, bukan hanya di hari 7: sebelum mulai ngoding da
 | **1** | Selesai: project Firebase, `flutterfire configure`, repo dan struktur folder, model `Task` dan `Subtask`, inisialisasi Firebase di `main.dart`. Lebih awal dari jadwal: `AuthService`, layar Login, Daftar, Lupa Password, dan AuthGate | Selesai: model `Subtask` disepakati bersama, `EggWidget` tahap utuh, retak 1-3, busuk, dan anak ayam | Selesai: konfigurasi notifikasi Android (manifest, channel, boot receiver), notifikasi tes muncul di HP asli, fallback zona waktu |
 | **2** | Selesai: `TaskService` dan `TaskProvider` (stream, tambah, ubah, hapus), aturan keamanan Firestore terpasang dan diuji, review PR B dan C | Selesai: titik pertemuan subtask di `TaskProvider` (`addSubtask`, `toggleSubtask`, `deleteSubtask`, `hatchTask`) | **Belum terkejar:** `schedule(task)` dan `cancel(task)` belum ada. Dikejar di hari 3 |
 
-### Hari 3-6: pengerjaan fitur
+### Hari 3-5: pengerjaan fitur, lalu kode dibekukan
+
+Seluruh penulisan kode selesai di akhir **hari 5**. Hari 6 dan 7 tidak menerima fitur baru, hanya integrasi, perbaikan bug, dan finalisasi.
 
 | Hari | A: Akun, Task, Kandang | B: Subtask, Detail, Menetas, Profil | C: Notifikasi dan History |
 | --- | --- | --- | --- |
-| **3** | Kandang sesungguhnya: daftar telur, kartu (judul, sisa waktu, chip prioritas, progres subtask, lama mengeram), urutan sesuai bagian 7, state kosong. Hapus tombol "Telur contoh" sementara | Layar Detail Telur penuh: telur besar, daftar subtask dengan checkbox, tambah dan hapus subtask lewat provider, bar progres, tahap retakan dari `crackStage` | **Mengejar dua hari:** `schedule(task)` dan `cancel(task)`, lalu jadwal dari `Task` (pengingat H-menit dan deadline memakai `notifId`) |
-| **4** | Form Telur: tambah, edit, hapus, validasi judul 1-60 karakter, deadline harus masa depan, pilihan pengingat, prioritas, subtask awal. Memanggil `schedule`/`cancel` milik C | Tombol Tetaskan dengan dialog konfirmasi bila subtask belum selesai, `hatchedAt`, lama mengeram. Memanggil `cancel` saat menetas | Pilihan H-menit (5, 10, 30, 60), peringatan bila waktu pengingat sudah lewat, jadwal ulang semua telur saat app dibuka atau login di perangkat baru |
-| **5** | Hitungan anak ayam hari ini dan reset harian. Telur busuk: status, bagian terpisah di Kandang, hitungan "menetas terlambat" | Animasi menetas (overlay sekitar 2 detik), timer mengeram yang berjalan, Detail hanya-baca untuk telur yang sudah menetas | History: daftar ayam menetas per tanggal, label "terlambat", filter Semua / 7 hari / Bulan ini. Tulis README (cara pakai, screenshot) |
-| **6** (penyangga) | Menuntaskan sisa hari 3-5. Lalu: validasi form dan kasus tepi, swipe hapus dengan konfirmasi, state kosong dan ilustrasi, tema warna konsisten, banner offline | Menuntaskan sisa hari 3-5. Lalu: Profil (nama, Keluar beserta pembatalan notifikasi, dark mode, default pengingat) dan `settings_provider` | Menuntaskan sisa hari 3-5. Lalu: tombol "Tunda 10 menit" di Detail, rekor tercepat dan terlama, streak harian |
+| **3** | Kandang sesungguhnya (daftar, kartu, urutan Bagian 7, state kosong). Form Telur utuh: tambah, edit, hapus, validasi judul dan deadline, pilihan pengingat, prioritas, subtask awal. Geser kartu untuk hapus dengan konfirmasi. Memanggil `schedule`/`cancel` | Layar Detail Telur utuh: telur besar, daftar subtask dengan checkbox, tambah dan hapus subtask, bar progres, tahap retakan otomatis dari subtask | `schedule(task)` dan `cancel(task)`, jadwal dari `Task` (pengingat dan deadline dengan `notifId`), pilihan H-menit (5, 10, 30, 60), peringatan bila waktu pengingat sudah lewat, jadwal ulang semua telur saat app dibuka |
+| **4** | Hitungan anak ayam hari ini dan reset harian. Telur busuk: status, bagian terpisah di Kandang, hitungan "menetas terlambat". Validasi kasus tepi (tanpa deadline, deadline lewat, judul hanya spasi) | Tombol Tetaskan dengan konfirmasi, `hatchedAt`, lama mengeram, animasi menetas, timer mengeram berjalan, Detail hanya-baca untuk telur yang sudah menetas | History: daftar ayam menetas per tanggal, label "terlambat", filter Semua / 7 hari / Bulan ini. Batalkan notifikasi saat telur menetas dan saat dihapus |
+| **5** | Menuntaskan sisa. Sambungkan tap kartu ke Detail milik B, buang semua kode sementara, samakan tema warna, rapikan state kosong | Profil: nama, tombol Keluar beserta pembatalan notifikasi. Menuntaskan sisa Detail dan animasi | README berisi cara pakai dan screenshot. Menuntaskan sisa History |
+| **5** (kalau waktu cukup) | Banner offline | Dark mode dan default pengingat di Profil (`settings_provider`) | Rekor tercepat dan terlama, streak harian, tombol "Tunda 10 menit" |
 
-### Hari 7: integrasi dan final (bertiga)
+**Akhir hari 5: kode dibekukan.** Setelah titik ini hanya perbaikan bug yang boleh masuk.
+
+### Hari 6: integrasi dan bug bash (bertiga)
 
 | Sesi | Isi |
 | --- | --- |
-| **Pagi** | Jalankan end-to-end di HP asli. Periksa Kriteria Selesai (bagian 16) satu per satu dan centang. Uji isolasi data dengan dua akun berbeda. Uji notifikasi pengingat dan deadline muncul tepat waktu, lalu batal saat telur menetas dan saat dihapus |
-| **Siang** | Tes silang: tiap orang mengetes fitur orang lain di HP asli, bug dicatat di GitHub Issues. Bug bash bersama, perbaikan lewat branch kecil dan PR |
-| **Sore** | `dart format .`, hapus kode mati dan komentar sisa. Lengkapi `PROGRESS.md` dan `AI_LOG.md`, pastikan README berisi screenshot. Daftarkan SHA-1 release bila login Google dipakai di APK, build APK release, tag `v1.0`, siapkan akun dan data contoh untuk demo |
+| **Pagi** | Semua branch ter-merge ke `main`. Jalankan end-to-end di HP asli. Periksa Kriteria Selesai (Bagian 16) satu per satu dan centang |
+| **Siang** | Tes silang: tiap orang mengetes fitur orang lain di HP asli, bug dicatat di GitHub Issues |
+| **Sore** | Perbaikan bug lewat branch kecil dan PR. Uji isolasi data dengan dua akun berbeda |
+
+### Hari 7: final (bertiga)
+
+| Sesi | Isi |
+| --- | --- |
+| **Pagi** | Sisa bug. Uji notifikasi di HP bersistem Android 12 ke atas bila ada di antara anggota tim |
+| **Siang** | `dart format .`, hapus kode mati dan komentar sisa. Lengkapi `PROGRESS.md` dan `AI_LOG.md`, pastikan README berisi screenshot |
+| **Sore** | Daftarkan SHA-1 release, build APK release, tag `v1.0`, siapkan akun dan data contoh untuk demo, latihan presentasi |
 
 ### Yang dipotong dari rencana 14 hari
 
-Dipotong mengikuti urutan paling bawah di bagian 15, sehingga tidak ada fitur wajib maupun login yang hilang dan Kriteria Selesai tetap utuh:
+Dipotong mengikuti urutan paling bawah di Bagian 15, sehingga tidak ada fitur wajib maupun login yang hilang dan Kriteria Selesai (Bagian 16) tetap utuh:
 
 - Grafik anak ayam 7 hari terakhir (`fl_chart`) di History.
 - Tombol Tunda langsung dari notifikasi (sudah ditandai opsional sejak awal).
 - Variasi animasi khusus untuk menetas terlambat. Cukup dibedakan lewat teks dan warna pada animasi yang sama.
-- Polish UI beriterasi dan hari tes silang terpisah. Keduanya dilipat ke hari 7.
+- Polish UI beriterasi. Dilipat ke hari 5 dan 6.
 
-### Urutan potong bila hari 6 meleset
+Empat hal di baris "kalau waktu cukup" hari 5 juga bukan syarat Bagian 16. Bila hari 5 mulai sesak, potong dari baris itu dulu, jangan dari baris wajib.
 
-Potong dari atas, jangan dari bawah:
+### Risiko yang harus disadari
 
-1. Streak harian dan rekor tercepat/terlama.
-2. Dark mode dan default pengingat di Profil (nama dan tombol Keluar tetap wajib).
-3. Tombol "Tunda 10 menit".
-4. Banner offline.
-5. Filter History (daftar menetas per tanggal tetap wajib).
+Sisa pekerjaan rencana 14 hari dipadatkan ke tiga hari kerja. Konsekuensinya nyata dan sebaiknya tidak dipura-purakan:
+
+- **Tidak ada hari penyangga lagi.** Pada rencana 7 hari sebelumnya, hari 6 menampung keterlambatan. Sekarang keterlambatan hari 3 langsung menekan hari 4.
+- **Orang C memegang beban paling berat di hari 3**, yaitu empat butir pekerjaan yang semula tersebar di hari 3, 4, dan 5. Bila ada yang perlu dibantu atau dialihkan, di situ tempatnya.
+- **Mutu kode akan menurun.** Bagian 12 tetap berlaku (tanpa komentar, file sekitar 200 baris, `dart format` sebelum commit), tetapi review PR akan lebih dangkal. Hari 6 sengaja diisi tes silang untuk menangkap apa yang lolos dari review.
 
 ### Status verifikasi di perangkat asli
 

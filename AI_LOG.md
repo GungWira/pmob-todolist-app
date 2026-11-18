@@ -42,6 +42,21 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
 - Menolak memperbaiki risiko lost update. Penulisan ulang seluruh array sudah sesuai Bagian 9 ("satu penulisan menyimpan semuanya"), dan transaksi Firestore hanya menambah kerumitan untuk app satu pengguna satu perangkat.
 - Tidak menyentuh `hatchTask` untuk pembatalan notifikasi, karena `cancel()` milik Orang C baru dijadwalkan hari 3.
 
+### Sesi 4: Kandang dan Form Telur (Hari 3)
+
+**Prompt:** "Kerjakan progress hari ini." Lalu: "Update agar progress code seluruhnya selesai 2 hari dari sekarang, dan kerjakan bagian saya untuk hari ini versi lebih barunya."
+
+**Hasil:** Milestone Bagian 14 dipadatkan lagi menjadi kode beku di akhir hari 5, dengan hari 6 untuk integrasi dan hari 7 untuk finalisasi. Lalu `coopTasks`, getter label di model `Task`, `TaskCard`, `KandangScreen`, Form Telur, geser-hapus berkonfirmasi, dan penyambungan `schedule`/`cancel`.
+
+**Revisi manual:**
+- Menolak `Timer.periodic` satu detik untuk lama mengeram. Satuan terkecil Bagian 7 adalah menit, jadi satu detik berarti 29 rebuild sia-sia per perubahan yang terlihat. Dipakai 30 detik, dan ticker itu sekalian membuat telur berubah busuk sendiri saat deadline terlewat.
+- Mengurutkan di provider, bukan di layar, karena "Urutan Kandang" adalah aturan bisnis Bagian 7. Stream Firestore tetap `orderBy('createdAt')` supaya pengurutan `dueAt` + `priority` tidak menuntut indeks komposit.
+- Membuka `newSubtaskId()` di provider. Form Telur harus membuat `Subtask` sebelum dokumen telurnya ada, dan membiarkan form membuat id sendiri berarti ada dua skema id yang bisa melenceng.
+- Membungkus `schedule()` dengan `try/catch`. Tanpa itu, menyimpan telur di Chrome akan tampak gagal padahal datanya sudah masuk Firestore.
+- Memecah Form Telur saat sudah 343 baris, bukan membiarkannya. Pemecahannya per widget field, bukan per lapisan, supaya tidak jadi abstraksi berlebihan yang dilarang Bagian 12.
+- Membiarkan `task_form_screen.dart` di 240 baris dan tidak memecahnya lagi. Memisahkan logika simpan dan penjadwalan dari layarnya hanya akan memindahkan kerumitan, bukan mengurangi.
+- Memilih tidak mengubah stream menjadi dua langganan terpisah untuk telur mengeram dan telur busuk. Status telur dihitung, tidak disimpan (Bagian 9), jadi pemisahannya memang pekerjaan sisi klien.
+
 ---
 
 ## Log Anggota B
