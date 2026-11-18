@@ -60,3 +60,11 @@ Format pencatatan per anggota tim (2-3 baris per hari: apa yang dikerjakan, kend
 - Menambahkan pemilihan alarm tepat waktu dengan fallback ke penjadwalan tidak tepat bila izin alarm Android 12+ belum diberikan, serta helper `reminderAt` dan `isReminderMissed` untuk validasi form.
 - Menambahkan tombol uji sementara di History untuk menjadwalkan pengingat 1 menit dan deadline 2 menit. Di emulator, kedua notifikasi muncul saat app di background dengan judul dan isi sesuai PRD, lalu tombol batal menghapus notifikasi beserta alarm terjadwal.
 - Rencana besok: memanggil `schedule` dan `cancel` dari `TaskProvider` saat telur dibuat, diedit, dihapus, atau menetas.
+
+### Hari 3 — 18 November 2026
+
+- Menambahkan `NotificationService.rescheduleAll()` dan `TaskService.getTasks()` untuk menjadwalkan ulang semua telur dari Firestore saat app dibuka atau login di perangkat baru. `TaskProvider.listenToTasks()` memanggilnya sekali per sesi, membatalkan alarm pending yang sudah tidak relevan, lalu menjadwalkan ulang pengingat dan deadline setiap telur.
+- Memastikan `schedule()` dan `cancel()` sudah dipakai Form Telur saat simpan, serta hapus telur di Kandang. Pilihan pengingat 5/10/30/60 menit dan peringatan pengingat yang sudah lewat juga sudah aktif di form.
+- Terverifikasi di emulator: task uji mendapat alarm 13:06 dan 13:11; setelah `force-stop` PID hilang dan tidak ada alarm aktif, lalu app dibuka lagi dan kedua alarm yang sama muncul kembali dari Firestore. Tidak ada alarm ganda.
+- Kendala: `main` gagal `flutter analyze` karena `DetailScreen` milik Orang B mengimpor `lib/widgets/hatch_animation.dart` yang belum ada. Build dan uji dilakukan dengan stub lokal sementara, lalu stub dihapus agar tidak masuk commit.
+- Rencana besok: membatalkan notifikasi saat telur menetas dan menghapus sisa tombol uji, lalu membangun History dasar.

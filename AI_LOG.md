@@ -115,3 +115,16 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
 - Melewati pengingat yang waktunya sudah lewat, bukan menjadwalkannya ke masa lalu. `reminderAt` dan `isReminderMissed` disiapkan agar form bisa menampilkan peringatan sesuai PRD Bagian 7.
 - Memakai `tz.TZDateTime.from(at, tz.local)` supaya waktu dari Firestore tetap mengikuti zona waktu perangkat setelah zaman waktu diinisialisasi.
 - Belum memanggil `schedule` dan `cancel` dari `TaskProvider` karena integrasi tersebut dijadwalkan Hari 3. Tombol uji di History bersifat sementara.
+
+### Sesi 3: Jadwal Ulang Notifikasi Saat App Dibuka (Hari 3)
+
+**Prompt:** Setelah `git pull origin main`, lanjutkan milestone Hari 3: lengkapi penjadwalan notifikasi yang belum terpasang dan buktikan di emulator.
+
+**Hasil:** `NotificationService.rescheduleAll()` membatalkan alarm pending lalu menjadwalkan ulang semua telur. `TaskService.getTasks()` mengambil data sekali dari Firestore, dan `TaskProvider.listenToTasks()` memanggil sinkronisasi itu sekali per sesi. Form Telur dari Orang A ternyata sudah memanggil `schedule()` dan `cancel()` saat simpan/hapus, jadi bagian itu tidak diduplikasi. Pengujian memakai task "UjiResync" dengan pengingat 5 menit: alarm 13:06 dan 13:11 aktif, `force-stop` menghapus proses dan alarm, lalu launch ulang memunculkan kembali kedua alarm yang sama tanpa duplikasi.
+
+**Revisi manual:**
+- Mengambil data lewat `getTasks()` sekali, bukan menunggu snapshot stream pertama. Snapshot pertama bisa berasal dari cache dan belum tentu sudah memuat perubahan terbaru; pembacaan sekali setelah login lebih jelas untuk kebutuhan "app dibuka".
+- Memanggil `cancelAllPendingNotifications()` sebelum menjadwalkan ulang agar alarm milik telur yang sudah dihapus di perangkat lain tidak tertinggal. Notifikasi yang sudah tampil tidak ikut dihapus massal.
+- Membungkus penjadwalan per telur dengan `try/catch` agar satu data rusak tidak menggagalkan seluruh proses, dan mengecek `_uid` setelah pembacaan agar hasil pengguna lama tidak dijadwalkan setelah logout.
+- Tidak menambahkan `schedule()` ke `updateTask()` karena method itu juga dipakai saat centang subtask. Penjadwalan tetap dilakukan di Form Telur, dan sinkronisasi massal hanya saat app dibuka.
+- `main` saat itu tidak bisa dianalisis penuh karena `DetailScreen` milik Orang B mengimpor `hatch_animation.dart` yang belum ada. Untuk build dan uji dipakai stub lokal yang tidak di-commit, lalu dihapus.
