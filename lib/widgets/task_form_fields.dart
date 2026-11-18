@@ -13,13 +13,13 @@ class TitleField extends StatelessWidget {
       maxLength: 60,
       textCapitalization: TextCapitalization.sentences,
       decoration: const InputDecoration(
-        labelText: 'Nama telur',
+        labelText: 'Judul tugas',
         hintText: 'Misalnya: Kerjakan laporan STQA',
         border: OutlineInputBorder(),
       ),
       validator: (value) {
         final text = (value ?? '').trim();
-        if (text.isEmpty) return 'Nama telur tidak boleh kosong.';
+        if (text.isEmpty) return 'Judul tugas tidak boleh kosong.';
         if (text.length > 60) return 'Maksimal 60 karakter.';
         return null;
       },
@@ -176,7 +176,7 @@ class SubtaskInputList extends StatelessWidget {
                     controller: controllers[i],
                     maxLength: 60,
                     decoration: InputDecoration(
-                      labelText: 'Retakan ${i + 1}',
+                      labelText: 'Subtask ${i + 1}',
                       counterText: '',
                       border: const OutlineInputBorder(),
                     ),
@@ -198,7 +198,7 @@ class SubtaskInputList extends StatelessWidget {
           )
         else
           Text(
-            'Satu telur maksimal 10 subtask.',
+            'Satu tugas maksimal 10 subtask.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
       ],

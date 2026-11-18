@@ -35,12 +35,12 @@ class _CoopScreenState extends State<CoopScreen> {
           NavigationDestination(
             icon: Icon(Icons.egg_outlined),
             selectedIcon: Icon(Icons.egg),
-            label: 'Kandang',
+            label: 'Tugas',
           ),
           NavigationDestination(
             icon: Icon(Icons.history_outlined),
             selectedIcon: Icon(Icons.history),
-            label: 'History',
+            label: 'Riwayat',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
@@ -77,13 +77,15 @@ class _KandangScreenState extends State<KandangScreen> {
     super.dispose();
   }
 
-  String _greetingName() {
+  String _greeting() {
     final user = context.read<app.AuthProvider>().currentUser;
     final name = user?.displayName;
-    if (name != null && name.trim().isNotEmpty) return name.trim();
+    if (name != null && name.trim().isNotEmpty) return 'Halo, ${name.trim()}';
     final email = user?.email;
-    if (email != null && email.contains('@')) return email.split('@').first;
-    return 'Peternak';
+    if (email != null && email.contains('@')) {
+      return 'Halo, ${email.split('@').first}';
+    }
+    return 'Halo!';
   }
 
   void _openForm([Task? task]) {
@@ -102,7 +104,7 @@ class _KandangScreenState extends State<KandangScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Hapus telur?'),
+        title: const Text('Hapus tugas?'),
         content: Text('"${task.title}" akan dihapus permanen.'),
         actions: [
           TextButton(
@@ -140,12 +142,12 @@ class _KandangScreenState extends State<KandangScreen> {
     final provider = context.watch<TaskProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kandang')),
+      appBar: AppBar(title: const Text('Tugas')),
       body: _buildBody(provider),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openForm,
         icon: const Icon(Icons.add),
-        label: const Text('Telur baru'),
+        label: const Text('Tugas baru'),
       ),
     );
   }
@@ -178,14 +180,14 @@ class _KandangScreenState extends State<KandangScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'Halo, ${_greetingName()}',
+                  _greeting(),
                   style: Theme.of(context).textTheme.titleLarge,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               Text(
-                '${tasks.length} telur dierami',
+                '${tasks.length} tugas berjalan',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -234,7 +236,7 @@ class _KandangScreenState extends State<KandangScreen> {
           const Text('🪹', style: TextStyle(fontSize: 64)),
           const SizedBox(height: 12),
           Text(
-            'Kandang kosong, tambah telur pertamamu',
+            'Belum ada tugas, tambah tugas pertamamu',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
           ),

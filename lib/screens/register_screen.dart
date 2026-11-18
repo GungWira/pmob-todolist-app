@@ -51,9 +51,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final auth = context.watch<app.AuthProvider>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Daftar Akun Baru'),
-      ),
+      appBar: AppBar(title: const Text('Daftar Akun Baru')),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -69,16 +67,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Mulai Peternakanmu',
+                    'Buat Akun',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Buat akun peternak untuk menyimpan telurtelurmu',
+                    'Buat akun untuk menyimpan tugasmu',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                   ),
@@ -190,7 +185,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           )
                         : const Text(
                             'Daftar',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                   ),
                 ],

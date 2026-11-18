@@ -54,7 +54,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _showForgotPasswordDialog() {
-    final resetEmailController = TextEditingController(text: _emailController.text);
+    final resetEmailController = TextEditingController(
+      text: _emailController.text,
+    );
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -88,7 +90,10 @@ class _LoginScreenState extends State<LoginScreen> {
               final email = resetEmailController.text.trim();
               if (email.isEmpty) return;
               Navigator.pop(ctx);
-              final auth = Provider.of<app.AuthProvider>(context, listen: false);
+              final auth = Provider.of<app.AuthProvider>(
+                context,
+                listen: false,
+              );
               final success = await auth.resetPassword(email);
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -140,7 +145,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Erami tugasmu sampai menetas!',
+                    'Catat tugasmu, selesaikan satu per satu.',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                   ),
@@ -202,7 +207,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
-                      onPressed: auth.isLoading ? null : _showForgotPasswordDialog,
+                      onPressed: auth.isLoading
+                          ? null
+                          : _showForgotPasswordDialog,
                       child: const Text('Lupa password?'),
                     ),
                   ),
@@ -224,7 +231,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           )
                         : const Text(
                             'Masuk',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                   ),
                   const SizedBox(height: 14),

@@ -82,8 +82,8 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Izinkan notifikasi?'),
         content: const Text(
-          'Kandang Telur perlu izin notifikasi untuk mengingatkanmu sebelum '
-          'deadline dan saat telur sudah waktunya menetas.',
+          'Aplikasi perlu izin notifikasi untuk mengingatkanmu sebelum '
+          'deadline dan saat tugas sudah waktunya dikerjakan.',
         ),
         actions: [
           TextButton(
@@ -161,9 +161,9 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
         SnackBar(
           content: Text(
             reminderMissed
-                ? 'Telur disimpan. Waktu pengingat sudah lewat, jadi hanya '
+                ? 'Tugas disimpan. Waktu pengingat sudah lewat, jadi hanya '
                       'notifikasi deadline yang dijadwalkan.'
-                : 'Telur disimpan.',
+                : 'Tugas disimpan.',
           ),
         ),
       );
@@ -184,7 +184,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEdit ? 'Edit Telur' : 'Telur Baru'),
+        title: Text(_isEdit ? 'Edit Tugas' : 'Tugas Baru'),
         actions: [
           IconButton(
             onPressed: _saving ? null : _save,

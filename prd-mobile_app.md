@@ -1,20 +1,35 @@
 # PRD & Milestone: Kandang Telur
 
-Aplikasi to-do list Flutter bertema peternakan ayam. Tim 3 orang, durasi 14 hari.
+Aplikasi to-do list Flutter. Tim 3 orang, durasi 7 hari.
 
 ## 1. Ringkasan
 
-**Narasi:** kamu adalah peternak yang mengerami telur (tugas) sampai menetas jadi anak ayam.
+Aplikasi to-do list biasa: buat tugas, pecah jadi subtask, pasang deadline dan pengingat, tandai selesai, lihat riwayat.
 
-| Konsep | Arti di aplikasi |
-| --- | --- |
-| Tambah task | Telur baru mulai dierami |
-| Nama task | Nama ayam |
-| Subtask | Retakan cangkang, makin banyak selesai makin retak |
-| Tandai selesai | Telur menetas jadi anak ayam |
-| Waktu mengeram | Selisih waktu dibuat sampai menetas |
-| Lewat deadline | Telur busuk (masih bisa ditetaskan sebagai "menetas terlambat") |
-| Reset harian | Hitungan anak ayam hari ini kembali 0, data tetap tersimpan di history |
+Yang membedakannya hanya **ilustrasinya**. Progres subtask digambarkan sebagai telur yang makin retak, dan tugas yang selesai digambarkan sebagai anak ayam. Gambar itu murni visual, sebagai hadiah kecil yang membuat menyelesaikan tugas terasa menyenangkan.
+
+### Aturan bahasa antarmuka
+
+**Seluruh teks yang dibaca pengguna memakai bahasa to-do list biasa.** Tidak ada kata telur, kandang, ayam, menetas, mengeram, atau busuk di antarmuka. Metafora peternakan hidup di gambar, bukan di kata.
+
+| Konsep | Copy di antarmuka | Nama di kode dan Firestore |
+| --- | --- | --- |
+| Tugas | "Tugas" | `Task`, `tasks` |
+| Judul tugas | "Judul tugas" | `title` |
+| Subtask | "Subtask" | `Subtask`, `subtasks` |
+| Tandai selesai | "Selesaikan" | `hatchTask`, `hatchedAt` |
+| Sudah selesai | "Selesai" | `isHatched` |
+| Selesai setelah deadline | "Selesai terlambat" | `isLateHatch` |
+| Lewat deadline, belum selesai | "Terlewat" | `isRotten` |
+| Lama pengerjaan | "Lama dikerjakan" | `incubationDuration` |
+| Jumlah selesai hari ini | "Selesai hari ini" | - |
+| Tab 1 | "Tugas" | `CoopScreen`, `KandangScreen` |
+| Tab 2 | "Riwayat" | `HistoryScreen` |
+| Tab 3 | "Profil" | `ProfileScreen` |
+
+**Nama di kolom kanan tidak diubah.** `hatchedAt` dan `notifId` adalah nama field di Firestore: menggantinya berarti memigrasi data yang sudah ada dan menyentuh file ketiga anggota sekaligus, beberapa hari sebelum kode dibekukan. Nama internal yang bertema bukan masalah karena tidak pernah dibaca pengguna. Bagian 7 dan Bagian 9 karena itu tetap memakai istilah lamanya.
+
+Nama aplikasi yang tampil ke pengguna masih "Kandang Telur" dan **perlu diputuskan tim**, karena itu satu-satunya sisa copy bertema yang paling menonjol.
 
 ## 2. Tujuan
 
@@ -28,14 +43,14 @@ Aplikasi to-do list Flutter bertema peternakan ayam. Tim 3 orang, durasi 14 hari
 
 1. **Reminder to-do:** notifikasi pada waktu deadline.
 2. **Notif H-sekian menit:** pengguna memilih berapa menit sebelum deadline (5, 10, 30, 60).
-3. **Subtask:** tiap telur punya daftar subtask dengan progres retakan.
+3. **Subtask:** tiap tugas punya daftar subtask dengan bar progres.
 
-### Fitur tema
+### Fitur bertema (ilustrasi)
 
-4. Halaman **Kandang** (telur hari ini + jumlah anak ayam hari ini).
-5. **Menetas** dengan animasi dan pencatatan waktu mengeram.
-6. **History** semua ayam yang pernah menetas (nama, tanggal, lama mengeram).
-7. **Telur busuk** untuk task lewat deadline.
+4. Halaman **Tugas** (tugas berjalan + ringkasan selesai hari ini dengan ilustrasi anak ayam).
+5. **Selesaikan** dengan animasi dan pencatatan lama pengerjaan.
+6. **Riwayat** semua tugas yang pernah selesai (judul, tanggal, lama dikerjakan).
+7. Penanda **terlewat** untuk tugas yang lewat deadline.
 
 ### Akun dan data
 
@@ -46,9 +61,9 @@ Aplikasi to-do list Flutter bertema peternakan ayam. Tim 3 orang, durasi 14 hari
 
 10. Prioritas (kecil, sedang, besar).
 11. Snooze dari notifikasi.
-12. Rekor (ayam tercepat dan paling lama mengeram) dan streak harian.
-13. Dark mode (kandang malam).
-14. **Highlight:** grafik statistik anak ayam per hari (fl\_chart).
+12. Rekor (tugas tercepat dan paling lama dikerjakan) dan streak harian.
+13. Dark mode.
+14. **Highlight:** grafik statistik tugas selesai per hari (fl\_chart).
 
 Jika waktu mepet, korbankan urutan paling bawah: 14, lalu 13, lalu 12.
 
@@ -56,22 +71,22 @@ Jika waktu mepet, korbankan urutan paling bawah: 14, lalu 13, lalu 12.
 
 &#91;embedded content: peta halaman · 9 layar, 3 tab\]
 
-Pengguna yang belum login hanya melihat Login dan Daftar. Setelah masuk, tiga tab (Kandang, History, Profil) selalu tersedia. Form Telur dan Detail Telur dibuka dari Kandang, Detail juga dari History (hanya-baca), dan Animasi Menetas muncul setelah tombol Tetaskan.
+Pengguna yang belum login hanya melihat Login dan Daftar. Setelah masuk, tiga tab (Tugas, Riwayat, Profil) selalu tersedia. Form Tugas dan Detail Tugas dibuka dari tab Tugas, Detail juga dari Riwayat (hanya-baca), dan Animasi Selesai muncul setelah tombol Selesaikan.
 
 ## 5. Alur Pengguna
 
 &#91;embedded content: alur utama · dari buka app sampai masuk History, 2 percabangan\]
 
-Telur selalu bisa ditetaskan. Bila deadline terlewat, telur ditandai busuk dan hasilnya "menetas terlambat", tetap masuk History dan tetap menambah hitungan anak ayam hari itu. Subtask yang dicentang selama mengeram membuat cangkang makin retak.
+Tugas selalu bisa diselesaikan. Bila deadline terlewat, tugas ditandai terlewat dan hasilnya "selesai terlambat", tetap masuk Riwayat dan tetap menambah hitungan selesai hari itu. Subtask yang dicentang membuat ilustrasi telurnya makin retak.
 
 ## 6. Spesifikasi Halaman
 
-Sembilan layar. Navigasi bawah punya tiga tab: Kandang, History, Profil.
+Sembilan layar. Navigasi bawah punya tiga tab: Tugas, Riwayat, Profil.
 
 ### 6.1 Splash dan Auth Gate
 
-- Cek status login Firebase saat app dibuka, sambil menampilkan logo telur.
-- Sudah login → Kandang. Belum → Login.
+- Cek status login Firebase saat app dibuka, sambil menampilkan logo aplikasi.
+- Sudah login → tab Tugas. Belum → Login.
 
 ### 6.2 Login
 
@@ -82,40 +97,41 @@ Sembilan layar. Navigasi bawah punya tiga tab: Kandang, History, Profil.
 ### 6.3 Daftar
 
 - **Isi:** nama panggilan, email, password (minimal 6 karakter), konfirmasi password.
-- **Aksi:** membuat akun, menyimpan nama panggilan, membuat dokumen `users/{uid}`, lalu masuk ke Kandang.
+- **Aksi:** membuat akun, menyimpan nama panggilan, membuat dokumen `users/{uid}`, lalu masuk ke tab Tugas.
 - **Kondisi khusus:** pesan error bila email sudah dipakai atau konfirmasi password tidak sama.
 
-### 6.4 Kandang (tab 1)
+### 6.4 Tugas (tab 1)
 
-- **Isi:** sapaan "Halo, {nama}"; kartu ringkasan berisi jumlah anak ayam hari ini dan jumlah telur yang sedang dierami; daftar telur mengeram diurutkan dari deadline terdekat (tanpa deadline di paling bawah); bagian terpisah "Telur busuk" untuk yang lewat deadline.
-- **Kartu telur:** gambar telur sesuai tahap retakan, judul, sisa waktu ("2 j lagi"), chip prioritas, progres subtask ("2/5"), dan lama mengeram yang berjalan.
-- **Aksi:** tombol "+ Telur baru" membuka Form Telur. Tap kartu membuka Detail. Geser kartu ke kiri untuk hapus (dengan konfirmasi).
-- **Kondisi khusus:** kosong → ilustrasi kandang dan teks "Kandang kosong, tambah telur pertamamu". Offline → banner kecil "Offline, data disinkronkan nanti".
+- **Isi:** sapaan "Halo, {nama}"; kartu ringkasan harian (lihat di bawah); daftar tugas berjalan diurutkan dari deadline terdekat (tanpa deadline di paling bawah); bagian terpisah "Terlewat" untuk yang lewat deadline.
+- **Kartu ringkasan harian:** satu kartu berisi cincin progres dengan angka "{selesai}/{total}" di tengahnya dan label "Selesai hari ini". Di bawah cincin, barisan ilustrasi anak ayam sebanyak tugas yang selesai hari ini, maksimal 8 gambar lalu sisanya ditulis "+{n}". Baris terakhir: "{n} tugas masih berjalan". Tanpa animasi berjalan terus, supaya tidak membebani baterai.
+- **Kartu tugas:** gambar telur sesuai tahap retakan sebagai ilustrasi progres, judul, sisa waktu ("2 j lagi"), chip prioritas, progres subtask ("2/5"), dan lama dikerjakan yang berjalan.
+- **Aksi:** tombol "+ Tugas baru" membuka Form Tugas. Tap kartu membuka Detail. Geser kartu ke kiri untuk hapus (dengan konfirmasi).
+- **Kondisi khusus:** kosong → ilustrasi dan teks "Belum ada tugas, tambah tugas pertamamu". Offline → banner kecil "Offline, data disinkronkan nanti".
 
-### 6.5 Form Telur (tambah dan edit)
+### 6.5 Form Tugas (tambah dan edit)
 
 - **Isi:** judul (wajib, maksimal 60 karakter), deadline (tanggal + jam, opsional), pengingat sebelum deadline (tidak ada, 5, 10, 30, atau 60 menit; aktif hanya bila deadline diisi), prioritas (kecil, sedang, besar; default sedang), subtask awal (maksimal 10, opsional).
-- **Aksi:** Simpan membuat atau memperbarui dokumen, menjadwalkan ulang notifikasi, lalu kembali ke Kandang.
+- **Aksi:** Simpan membuat atau memperbarui dokumen, menjadwalkan ulang notifikasi, lalu kembali ke tab Tugas.
 - **Kondisi khusus:** deadline saat membuat harus di masa depan. Bila waktu pengingat sudah lewat (misalnya deadline 20 menit lagi, pengingat 30 menit), tampilkan peringatan dan hanya notifikasi deadline yang dijadwalkan.
 
-### 6.6 Detail Telur
+### 6.6 Detail Tugas
 
-- **Isi:** gambar telur besar sesuai tahap retakan, judul (nama ayam), tanggal dibuat, deadline, lama mengeram yang berjalan, status, bar progres, daftar subtask dengan checkbox, kolom tambah subtask, dan tombol besar "Tetaskan".
-- **Aksi:** centang subtask memperbarui progres dan retakan. Geser subtask untuk hapus. Menu titik tiga berisi Edit dan Hapus. Tombol "Tunda 10 menit" muncul bila pengingat sudah lewat dan telur belum menetas.
-- **Tetaskan:** bila masih ada subtask belum selesai, tampil dialog konfirmasi. Setelah itu animasi menetas, lalu kembali ke Kandang.
-- **Kondisi khusus:** telur yang sudah menetas tampil hanya-baca dengan ringkasan lama mengeram.
+- **Isi:** ilustrasi telur besar sesuai tahap retakan, judul, tanggal dibuat, deadline, lama dikerjakan yang berjalan, status, bar progres, daftar subtask dengan checkbox, kolom tambah subtask, dan tombol besar "Selesaikan".
+- **Aksi:** centang subtask memperbarui progres dan ilustrasinya. Geser subtask untuk hapus. Menu titik tiga berisi Edit dan Hapus. Tombol "Tunda 10 menit" muncul bila pengingat sudah lewat dan tugas belum selesai.
+- **Selesaikan:** bila masih ada subtask belum selesai, tampil dialog konfirmasi. Setelah itu animasi selesai, lalu kembali ke tab Tugas.
+- **Kondisi khusus:** tugas yang sudah selesai tampil hanya-baca dengan ringkasan lama dikerjakan.
 
-### 6.7 Animasi Menetas
+### 6.7 Animasi Selesai
 
-- Overlay penuh sekitar 2 detik: telur bergoyang, retak, anak ayam muncul.
-- Teks "{judul} menetas! Mengeram {durasi}" dan tombol "Lihat Kandang".
-- Menetas terlambat memakai anak ayam lesu dan teks "menetas terlambat".
+- Overlay penuh sekitar 2 detik: telur bergoyang, retak, anak ayam muncul. Murni ilustrasi, tanpa teks bertema.
+- Teks "{judul} selesai! Dikerjakan {durasi}" dan tombol "Kembali".
+- Tugas yang selesai setelah deadline memakai ilustrasi anak ayam lesu dan teks "selesai terlambat".
 
-### 6.8 History (tab 2)
+### 6.8 Riwayat (tab 2)
 
-- **Isi:** bagian atas berisi streak, rekor ayam tercepat dan terlama menetas, serta grafik batang anak ayam 7 hari terakhir. Di bawahnya daftar ayam yang pernah menetas, dikelompokkan per tanggal (terbaru dulu): nama, jam menetas, lama mengeram, dan label "terlambat" bila perlu.
+- **Isi:** bagian atas berisi streak dan rekor tugas tercepat serta terlama diselesaikan. Di bawahnya daftar tugas yang pernah selesai, dikelompokkan per tanggal (terbaru dulu): judul, jam selesai, lama dikerjakan, dan label "terlambat" bila perlu.
 - **Aksi:** filter Semua, 7 hari, atau Bulan ini. Tap item membuka Detail hanya-baca.
-- **Kondisi khusus:** kosong → "Belum ada ayam yang menetas".
+- **Kondisi khusus:** kosong → "Belum ada tugas yang selesai".
 
 ### 6.9 Profil dan Pengaturan (tab 3)
 
@@ -156,29 +172,29 @@ Notifikasi dijadwalkan lokal di tiap perangkat dengan `flutter_local_notificatio
 
 | Jenis | Waktu | Judul | Isi |
 | --- | --- | --- | --- |
-| Pengingat H-sekian menit | `dueAt` dikurangi `reminderMinutes` | Telur hampir menetas | "{judul}" tinggal {X} menit lagi. Ayo dierami! |
-| Deadline | `dueAt` | Waktunya menetas | Telur "{judul}" sudah sampai deadline. Tetaskan sebelum busuk! |
-| Tunda | Waktu sekarang + 10 menit | Telur masih menunggu | "{judul}" belum menetas. Ditunda 10 menit. |
+| Pengingat H-sekian menit | `dueAt` dikurangi `reminderMinutes` | Tugas hampir jatuh tempo | "{judul}" tinggal {X} menit lagi. Ayo dikerjakan! |
+| Deadline | `dueAt` | Waktunya mengerjakan | Tugas "{judul}" sudah sampai deadline. Selesaikan sekarang! |
+| Tunda | Waktu sekarang + 10 menit | Tugas masih menunggu | "{judul}" belum selesai. Ditunda 10 menit. |
 
-Tap notifikasi membuka Detail telur yang bersangkutan.
+Tap notifikasi membuka Detail tugas yang bersangkutan.
 
 ### 8.2 Kapan dijadwalkan dan dibatalkan
 
 | Kejadian | Tindakan |
 | --- | --- |
-| Telur dibuat atau diedit | Batalkan notifikasi lama, jadwalkan pengingat dan deadline yang baru (hanya yang waktunya masih di masa depan) |
-| Telur menetas atau dihapus | Batalkan semua notifikasinya |
-| App dibuka atau login di perangkat baru | Jadwalkan ulang semua telur yang belum menetas dari data Firestore |
+| Tugas dibuat atau diedit | Batalkan notifikasi lama, jadwalkan pengingat dan deadline yang baru (hanya yang waktunya masih di masa depan) |
+| Tugas selesai atau dihapus | Batalkan semua notifikasinya |
+| App dibuka atau login di perangkat baru | Jadwalkan ulang semua tugas yang belum selesai dari data Firestore |
 | Keluar (logout) | Batalkan semua notifikasi lokal |
 | HP restart | Notifikasi terjadwal dipulihkan lewat boot receiver bawaan plugin (diatur di `AndroidManifest.xml`) |
 
-Setiap telur menyimpan `notifId`, dibuat saat telur dibuat. Pengingat memakai `notifId`, deadline memakai `notifId + 1`, dan tunda memakai `notifId + 2`.
+Setiap tugas menyimpan `notifId`, dibuat saat tugas dibuat. Pengingat memakai `notifId`, deadline memakai `notifId + 1`, dan tunda memakai `notifId + 2`.
 
-Karena satu telur memakai beberapa id berurutan, `notifId` tidak boleh sekadar angka acak: dua telur yang kebetulan mendapat angka berdekatan akan saling menimpa notifikasi, dan membatalkan telur yang satu ikut membatalkan telur yang lain. Aturannya:
+Karena satu tugas memakai beberapa id berurutan, `notifId` tidak boleh sekadar angka acak: dua tugas yang kebetulan mendapat angka berdekatan akan saling menimpa notifikasi, dan membatalkan tugas yang satu ikut membatalkan tugas yang lain. Aturannya:
 
-- `notifId` selalu **kelipatan 10**, sehingga tiap telur memiliki blok `notifId` sampai `notifId + 9` untuk dirinya sendiri.
-- Nilainya dijamin belum dipakai telur lain milik pengguna yang sama (dicek di `TaskProvider.generateNotifId`).
-- Rentang `990000` ke atas dicadangkan untuk notifikasi uji coba, jadi id telur asli selalu di bawahnya.
+- `notifId` selalu **kelipatan 10**, sehingga tiap tugas memiliki blok `notifId` sampai `notifId + 9` untuk dirinya sendiri.
+- Nilainya dijamin belum dipakai tugas lain milik pengguna yang sama (dicek di `TaskProvider.generateNotifId`).
+- Rentang `990000` ke atas dicadangkan untuk notifikasi uji coba, jadi id tugas asli selalu di bawahnya.
 
 `hashCode` dari id dokumen tidak dipakai karena tidak dijamin sama antar-sesi.
 
@@ -396,9 +412,63 @@ Catatan lingkungan: Android SDK di mesin penyetel terpasang lewat Homebrew di `/
 ## 16. Kriteria Selesai
 
 - Bisa daftar dan masuk dengan email maupun Google, dan keluar dengan benar.
-- Telur bisa dibuat, diedit, dihapus, dan memiliki subtask. Data tersimpan di Firestore dan muncul lagi setelah app ditutup atau akun dipakai di perangkat lain.
-- Reminder dan notif H-menit muncul tepat waktu di HP asli, dan batal saat telur menetas atau dihapus.
-- Telur menetas, durasi mengeram tercatat, dan masuk History. Telur yang lewat deadline tampil busuk dan bisa ditetaskan sebagai "menetas terlambat".
-- Hitungan anak ayam hari ini kembali 0 di hari baru.
+- Tugas bisa dibuat, diedit, dihapus, dan memiliki subtask. Data tersimpan di Firestore dan muncul lagi setelah app ditutup atau akun dipakai di perangkat lain.
+- Reminder dan notif H-menit muncul tepat waktu di HP asli, dan batal saat tugas selesai atau dihapus.
+- Tugas bisa diselesaikan, lama pengerjaannya tercatat, dan masuk Riwayat. Tugas yang lewat deadline tampil sebagai terlewat dan tetap bisa diselesaikan sebagai "selesai terlambat".
+- Hitungan selesai hari ini kembali 0 di hari baru.
+- Seluruh teks antarmuka memakai bahasa to-do list biasa, tanpa kata bertema peternakan (Bagian 1).
 - Pengguna lain tidak bisa melihat data akun kita (diuji dengan dua akun).
 - Repo berisi commit dari ketiga anggota, README, `PROGRESS.md`, dan `AI_LOG.md`.
+
+## 17. Rencana Lanjutan: Input Tugas dari Teks Bebas
+
+**Status: konsep, di luar lingkup v1.0.** Dikerjakan setelah kode dibekukan di hari 5 dan v1.0 ditag. Jangan diselipkan ke hari 3-5.
+
+### Yang diinginkan
+
+Satu kolom teks bebas di tab Tugas. Pengguna menulis kalimat biasa, aplikasi mengubahnya menjadi tugas terisi.
+
+Contoh masukan:
+
+> "tambahin tugas buat nyapu rumah hari ini tengat jam 11 malam ini"
+
+Hasil yang diharapkan:
+
+| Field | Nilai |
+| --- | --- |
+| `title` | Nyapu rumah |
+| `dueAt` | hari ini, 23:00 |
+| `reminderMinutes` | dari default pengingat di Profil, atau kosong |
+| `priority` | 1 (sedang) |
+| `subtasks` | kosong |
+
+### Aturan wajib: selalu konfirmasi, jangan simpan diam-diam
+
+Hasil olahan **tidak langsung ditulis ke Firestore**. Aplikasi membuka Form Tugas yang sudah terisi, pengguna memeriksa lalu menekan Simpan. Salah membaca jam atau tanggal itu wajar untuk fitur seperti ini; menyimpan tanpa konfirmasi membuat pengguna kehilangan kepercayaan dan harus membersihkan tugas yang salah.
+
+### Dua pilihan teknis
+
+**Pilihan A: parser aturan di dalam aplikasi (disarankan)**
+
+- Kamus waktu berbahasa Indonesia: "hari ini", "besok", "lusa", nama hari, "jam 11 malam", "jam 7 pagi", "setengah 8", "sore", "siang".
+- Kata penanda deadline: "tengat", "tenggat", "deadline", "sebelum", "paling lambat".
+- Judul diambil dari sisa kalimat setelah frasa perintah ("tambahin tugas buat") dan frasa waktu dibuang.
+- Prioritas dari kata seperti "penting" atau "santai".
+- **Biaya nol, jalan tanpa internet, tidak ada kunci rahasia.** Keterbatasannya jelas: hanya mengerti pola yang didaftarkan, dan kalimat di luar pola akan jatuh ke judul apa adanya dengan deadline kosong. Itu kegagalan yang aman.
+- Perkiraan: 1-2 hari, termasuk unit test untuk setiap pola waktu. Pola waktu adalah tempat bug bersembunyi, jadi tesnya wajib.
+
+**Pilihan B: LLM lewat API**
+
+- Jauh lebih lentur, mengerti kalimat yang tidak terduga tanpa perlu didaftarkan.
+- **Kunci API tidak boleh ditanam di dalam aplikasi.** APK bisa dibongkar siapa pun dan kuncinya diambil, lalu dipakai atas tanggungan kalian. Ini bukan risiko teoretis, ini hal pertama yang dicari orang saat membongkar APK.
+- Jalur yang benar: Cloud Functions sebagai perantara, kunci disimpan di server, aplikasi hanya memanggil fungsi itu.
+- **Cloud Functions menuntut Firebase Blaze** (bayar sesuai pakai), sedangkan Bagian 15 mewajibkan tetap di Spark gratis. Jadi pilihan ini berarti melepas syarat tersebut dan menyiapkan penagihan.
+- Perkiraan: 2-3 hari, ditambah biaya berjalan dan penanganan kuota serta kegagalan jaringan.
+
+### Rekomendasi
+
+**Pilihan A untuk v1.1.** Pilihan B hanya bila tim memang siap pindah ke Blaze dan menerima biayanya, dan bahkan saat itu tetap wajib lewat Cloud Functions, bukan kunci di aplikasi.
+
+### Yang perlu diubah di model data
+
+Tidak ada. Parser hanya mengisi field yang sudah ada di Bagian 9. Fitur ini murni lapisan masukan di atas Form Tugas, bukan jenis data baru.

@@ -40,7 +40,7 @@ class TaskProvider extends ChangeNotifier {
             notifyListeners();
           },
           onError: (Object e) {
-            _error = 'Gagal memuat telur: $e';
+            _error = 'Gagal memuat tugas: $e';
             _loading = false;
             notifyListeners();
           },
@@ -98,7 +98,7 @@ class TaskProvider extends ChangeNotifier {
       throw StateError('Judul subtask harus 1 sampai 60 karakter.');
     }
     if (task.subtasks.length >= 10) {
-      throw StateError('Satu telur maksimal 10 subtask.');
+      throw StateError('Satu tugas maksimal 10 subtask.');
     }
     final subtask = Subtask(id: newSubtaskId(), title: trimmed);
     await updateTask(task.copyWith(subtasks: [...task.subtasks, subtask]));
@@ -147,7 +147,7 @@ class TaskProvider extends ChangeNotifier {
   Task _requireTask(String taskId) {
     final index = _tasks.indexWhere((t) => t.id == taskId);
     if (index == -1) {
-      throw StateError('Telur tidak ditemukan: $taskId');
+      throw StateError('Tugas tidak ditemukan: $taskId');
     }
     return _tasks[index];
   }
