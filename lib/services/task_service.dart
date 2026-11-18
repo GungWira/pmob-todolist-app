@@ -18,6 +18,13 @@ class TaskService {
         );
   }
 
+  Future<List<Task>> getTasks(String uid) async {
+    final snapshot = await _tasksRef(uid).orderBy('createdAt').get();
+    return snapshot.docs
+        .map((doc) => Task.fromMap(doc.id, doc.data()))
+        .toList();
+  }
+
   Future<String> addTask(String uid, Task task) async {
     final doc = await _tasksRef(uid).add(task.toMap());
     return doc.id;

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import '../models/subtask.dart';
 import '../models/task.dart';
+import '../services/notification_service.dart';
 import '../services/task_service.dart';
 
 class TaskProvider extends ChangeNotifier {
@@ -44,6 +45,8 @@ class TaskProvider extends ChangeNotifier {
             notifyListeners();
           },
         );
+
+    unawaited(_syncNotifications(uid));
   }
 
   void stopListening() {
@@ -131,6 +134,14 @@ class TaskProvider extends ChangeNotifier {
       id = random.nextInt(99000) * 10;
     } while (used.contains(id));
     return id;
+  }
+
+  Future<void> _syncNotifications(String uid) async {
+    try {
+      final tasks = await _taskService.getTasks(uid);
+      if (_uid != uid) return;
+      await NotificationService.instance.rescheduleAll(tasks);
+    } catch (_) {}
   }
 
   Task _requireTask(String taskId) {

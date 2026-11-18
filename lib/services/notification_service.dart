@@ -126,6 +126,18 @@ class NotificationService {
     await _plugin.cancelAll();
   }
 
+  Future<void> rescheduleAll(Iterable<Task> tasks) async {
+    await init();
+    try {
+      await _plugin.cancelAllPendingNotifications();
+    } catch (_) {}
+    for (final task in tasks) {
+      try {
+        await schedule(task);
+      } catch (_) {}
+    }
+  }
+
   Future<void> showTestNotification() async {
     await _plugin.show(
       id: _testNotificationId,
