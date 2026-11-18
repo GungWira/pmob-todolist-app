@@ -53,6 +53,32 @@ class Task {
     return end.difference(createdAt);
   }
 
+  String get incubationLabel => formatDuration(incubationDuration);
+
+  String? get remainingLabel {
+    final due = dueAt;
+    if (due == null) return null;
+    final remaining = due.difference(DateTime.now());
+    if (remaining.isNegative) return 'Lewat deadline';
+    return '${formatDuration(remaining)} lagi';
+  }
+
+  String get priorityLabel => switch (priority) {
+    0 => 'Kecil',
+    2 => 'Besar',
+    _ => 'Sedang',
+  };
+
+  static String formatDuration(Duration duration) {
+    if (duration.isNegative) return '0 mnt';
+    final days = duration.inDays;
+    final hours = duration.inHours % 24;
+    final minutes = duration.inMinutes % 60;
+    if (days > 0) return hours > 0 ? '$days h $hours j' : '$days h';
+    if (hours > 0) return minutes > 0 ? '$hours j $minutes mnt' : '$hours j';
+    return '$minutes mnt';
+  }
+
   Map<String, dynamic> toMap() {
     return {
       'title': title,
@@ -80,8 +106,8 @@ class Task {
       notifId: map['notifId'] ?? 0,
       subtasks: map['subtasks'] != null
           ? (map['subtasks'] as List)
-              .map((s) => Subtask.fromMap(s as Map<String, dynamic>))
-              .toList()
+                .map((s) => Subtask.fromMap(s as Map<String, dynamic>))
+                .toList()
           : [],
     );
   }

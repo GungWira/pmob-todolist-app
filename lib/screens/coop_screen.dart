@@ -1,9 +1,14 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/task.dart';
+import '../providers/auth_provider.dart' as app;
 import '../providers/task_provider.dart';
+import '../services/notification_service.dart';
+import '../widgets/task_card.dart';
 import 'history_screen.dart';
 import 'profile_screen.dart';
+import 'task_form_screen.dart';
 
 class CoopScreen extends StatefulWidget {
   const CoopScreen({super.key});
@@ -47,25 +52,79 @@ class _CoopScreenState extends State<CoopScreen> {
   }
 }
 
-class KandangScreen extends StatelessWidget {
+class KandangScreen extends StatefulWidget {
   const KandangScreen({super.key});
 
-  Future<void> _addSampleTask(BuildContext context) async {
+  @override
+  State<KandangScreen> createState() => _KandangScreenState();
+}
+
+class _KandangScreenState extends State<KandangScreen> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  String _greetingName() {
+    final user = context.read<app.AuthProvider>().currentUser;
+    final name = user?.displayName;
+    if (name != null && name.trim().isNotEmpty) return name.trim();
+    final email = user?.email;
+    if (email != null && email.contains('@')) return email.split('@').first;
+    return 'Peternak';
+  }
+
+  void _openForm([Task? task]) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => TaskFormScreen(task: task)));
+  }
+
+  Future<bool> _confirmDelete(Task task) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Hapus telur?'),
+        content: Text('"${task.title}" akan dihapus permanen.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
+  }
+
+  Future<void> _delete(Task task) async {
     final provider = context.read<TaskProvider>();
     final messenger = ScaffoldMessenger.of(context);
-    final now = DateTime.now();
     try {
-      await provider.addTask(
-        Task(
-          id: '',
-          title: 'Telur contoh ${now.hour}:${now.minute}',
-          createdAt: now,
-          dueAt: now.add(const Duration(hours: 2)),
-          notifId: provider.generateNotifId(),
-        ),
+      await NotificationService.instance.cancel(task);
+    } catch (_) {}
+    try {
+      await provider.deleteTask(task.id);
+      messenger.showSnackBar(
+        SnackBar(content: Text('"${task.title}" dihapus.')),
       );
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('Gagal menambah: $e')));
+      messenger.showSnackBar(SnackBar(content: Text('Gagal menghapus: $e')));
     }
   }
 
@@ -75,16 +134,16 @@ class KandangScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Kandang')),
-      body: _buildBody(context, provider),
+      body: _buildBody(provider),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _addSampleTask(context),
+        onPressed: _openForm,
         icon: const Icon(Icons.add),
-        label: const Text('Telur contoh'),
+        label: const Text('Telur baru'),
       ),
     );
   }
 
-  Widget _buildBody(BuildContext context, TaskProvider provider) {
+  Widget _buildBody(TaskProvider provider) {
     if (provider.loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -96,48 +155,84 @@ class KandangScreen extends StatelessWidget {
           child: Text(
             provider.error!,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.red),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         ),
       );
     }
 
-    if (provider.tasks.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text('🪹', style: TextStyle(fontSize: 56)),
-            const SizedBox(height: 12),
-            Text(
-              'Kandang kosong, tambah telur pertamamu',
-              style: TextStyle(fontSize: 14, color: Colors.grey[700]),
-            ),
-          ],
-        ),
-      );
-    }
+    final tasks = provider.coopTasks;
 
-    return ListView.builder(
-      itemCount: provider.tasks.length,
-      itemBuilder: (context, index) {
-        final task = provider.tasks[index];
-        return ListTile(
-          leading: Text(
-            task.isHatched ? '🐥' : (task.isRotten ? '🥚' : '🥚'),
-            style: const TextStyle(fontSize: 24),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Halo, ${_greetingName()}',
+                  style: Theme.of(context).textTheme.titleLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Text(
+                '${tasks.length} telur dierami',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
           ),
-          title: Text(task.title),
-          subtitle: Text(
-            '${task.subtasks.where((s) => s.done).length}/'
-            '${task.subtasks.length} retakan',
+        ),
+        Expanded(
+          child: tasks.isEmpty
+              ? _buildEmpty()
+              : ListView.builder(
+                  padding: const EdgeInsets.only(top: 4, bottom: 88),
+                  itemCount: tasks.length,
+                  itemBuilder: (context, index) =>
+                      _buildDismissible(tasks[index]),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDismissible(Task task) {
+    final scheme = Theme.of(context).colorScheme;
+    return Dismissible(
+      key: ValueKey(task.id),
+      direction: DismissDirection.endToStart,
+      confirmDismiss: (_) => _confirmDelete(task),
+      onDismissed: (_) => _delete(task),
+      background: Container(
+        alignment: Alignment.centerRight,
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.only(right: 20),
+        decoration: BoxDecoration(
+          color: scheme.errorContainer,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(Icons.delete, color: scheme.onErrorContainer),
+      ),
+      child: TaskCard(task: task, onTap: () => _openForm(task)),
+    );
+  }
+
+  Widget _buildEmpty() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text('🪹', style: TextStyle(fontSize: 64)),
+          const SizedBox(height: 12),
+          Text(
+            'Kandang kosong, tambah telur pertamamu',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
-          trailing: IconButton(
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () => provider.deleteTask(task.id),
-          ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
