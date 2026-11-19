@@ -126,7 +126,7 @@ class _DetailScreenState extends State<DetailScreen> {
       orElse: () => widget.initialTask,
     );
     final completedCount = task.subtasks.where((s) => s.done).length;
-    final dateFormat = DateFormat('d MMM yyyy, HH:mm');
+    final dateFormat = DateFormat('d MMM yyyy, HH:mm', 'id_ID');
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
