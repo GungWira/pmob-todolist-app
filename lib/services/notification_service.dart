@@ -14,7 +14,6 @@ class NotificationService {
   static const channelId = 'pengingat_telur';
   static const channelName = 'Pengingat Telur';
   static const channelDescription = 'Pengingat dan batas waktu telur';
-  static const _testNotificationId = 999999;
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -95,9 +94,9 @@ class NotificationService {
       await _scheduleAt(
         id: task.notifId,
         at: reminder,
-        title: 'Telur hampir menetas',
+        title: 'Tugas hampir jatuh tempo',
         body:
-            '"${task.title}" tinggal ${task.reminderMinutes} menit lagi. Ayo dierami!',
+            '"${task.title}" tinggal ${task.reminderMinutes} menit lagi. Ayo dikerjakan!',
         payload: task.id,
       );
     }
@@ -105,9 +104,8 @@ class NotificationService {
     await _scheduleAt(
       id: task.notifId + 1,
       at: dueAt,
-      title: 'Waktunya menetas',
-      body:
-          'Telur "${task.title}" sudah sampai deadline. Tetaskan sebelum busuk!',
+      title: 'Waktunya mengerjakan',
+      body: 'Tugas "${task.title}" sudah sampai deadline. Selesaikan sekarang!',
       payload: task.id,
     );
   }
@@ -136,15 +134,6 @@ class NotificationService {
         await schedule(task);
       } catch (_) {}
     }
-  }
-
-  Future<void> showTestNotification() async {
-    await _plugin.show(
-      id: _testNotificationId,
-      title: 'Tes notifikasi',
-      body: 'Kandang siap. Pengingat telur akan muncul di sini.',
-      notificationDetails: _details,
-    );
   }
 
   Future<void> _scheduleAt({
