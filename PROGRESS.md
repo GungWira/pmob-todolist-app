@@ -31,6 +31,12 @@ Format pencatatan per anggota tim (2-3 baris per hari: apa yang dikerjakan, kend
 - **Kendala:** Angka pembagi pada cincin progres tidak ditentukan PRD. Dipilih "selesai hari ini + tugas yang masih berjalan", supaya cincinnya mengukur beban hari ini dan bukan seluruh riwayat yang akan membuat persentasenya mengecil terus seumur pemakaian. Selain itu `dart format lib` kembali memformat tiga file yang tidak tersentuh pekerjaan ini (`main.dart`, `subtask.dart`, `auth_service.dart`), dan dikembalikan dengan `git checkout --` agar diff tetap bersih.
 - **Rencana Besok:** Hari 5 adalah hari terakhir sebelum kode dibekukan. Menuntaskan sisa: menyamakan tema warna, merapikan state kosong, dan membuang kode sementara. Memastikan tap kartu sudah menuju Detail milik Orang B.
 
+### Hari 5 — 20 November 2026
+
+- **Dikerjakan:** Hari perapian sebelum kode dibekukan. `coop_screen.dart` dipecah: tinggal shell tiga tab (46 baris), sedangkan layar tab Tugas pindah ke `kandang_screen.dart`. Potongan tampilan yang bisa dipakai bersama diangkat jadi widget sendiri: `empty_state.dart`, `section_header.dart`, `offline_banner.dart`. Parameter mati `_openForm([Task? task])` dibuang karena tap kartu sudah menuju Detail milik Orang B. Tiga `debugPrint` sisa pengembangan dihapus sesuai Bagian 12. Warna chip prioritas kini mengikuti kecerahan tema, bukan `Colors.green/red/orange` mentah. Banner offline Bagian 6.4 dikerjakan tanpa package tambahan, memakai `snapshot.metadata.isFromCache` dari Firestore.
+- **Kendala:** Dua hal. (1) Saat kandang benar-benar kosong, layar menampilkan tiga pesan yang semuanya berarti "belum ada apa-apa": "Belum ada tugas hari ini" di kartu ringkasan, "Tidak ada tugas yang berjalan" di baris bawahnya, dan state kosong di bawahnya lagi. Kartu ringkasan sekarang disembunyikan bila benar-benar tidak ada apa pun, jadi state kosong berdiri sendiri. (2) `isFromCache` bernilai benar sesaat pada setiap pembukaan app walau sedang online, karena Firestore menyajikan cache lebih dulu sebelum jawaban server datang. Banner yang dipasang mentah akan berkelip setiap kali app dibuka, jadi pergantian ke status offline ditunda 4 detik dan dibatalkan begitu snapshot dari server tiba.
+- **Rencana Besok:** Hari 6 bukan hari ngoding. Integrasi, uji Kriteria Selesai Bagian 16 di HP asli satu per satu, uji isolasi dua akun, dan tes silang fitur rekan.
+
 ---
 
 ## Anggota B (Subtask, Detail, Menetas, Profil)

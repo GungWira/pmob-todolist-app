@@ -72,6 +72,20 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
 - Menurunkan `activeTasks` dan `overdueTasks` dari `coopTasks` yang sudah ada, bukan mengurutkan dua kali. Satu tempat untuk aturan urutan Bagian 7.
 - Menambahkan keadaan ketiga pada pesan penyimpanan. Sebelumnya, menyimpan tugas dengan deadline yang sudah lewat memunculkan pesan "hanya notifikasi deadline yang dijadwalkan", padahal kenyataannya tidak ada notifikasi apa pun yang terjadwal.
 
+### Sesi 6: Perapian Sebelum Kode Dibekukan (Hari 5)
+
+**Prompt:** "Kerjakan progress hari ini."
+
+**Hasil:** Pemecahan `coop_screen.dart`, pengangkatan `EmptyState`, `SectionHeader`, dan `OfflineBanner` menjadi widget sendiri, pembuangan parameter mati dan `debugPrint`, warna prioritas yang mengikuti tema, serta banner offline.
+
+**Revisi manual:**
+- Memilih `snapshot.metadata.isFromCache` ketimbang menambah package deteksi konektivitas. Firestore sudah memberi tahu apakah data berasal dari cache, dan menambah dependensi baru di hari terakhir ngoding adalah risiko yang tidak perlu.
+- Menunda pergantian status offline 4 detik setelah menemukan `isFromCache` bernilai benar sesaat pada setiap pembukaan app yang normal. Tanpa penundaan, banner berkelip setiap kali app dibuka dan pengguna akan belajar mengabaikannya.
+- Menyembunyikan kartu ringkasan saat benar-benar kosong, bukan menambah teks baru. Masalahnya bukan kurang penjelasan melainkan tiga penjelasan untuk satu keadaan.
+- **Menolak memecah `login_screen.dart`** yang 285 baris walau melewati batas Bagian 12. Layar itu satu-satunya jalur yang sudah terbukti jalan di HP asli termasuk login Google, dan memecahnya di hari terakhir ngoding tanpa perangkat untuk menguji ulang berarti menukar risiko nyata dengan kepatuhan gaya. Diusulkan masuk slot "rapikan kode" hari 7, saat HP bisa dipakai memverifikasi ulang tepat setelahnya.
+- **Tidak menyentuh `profile_screen.dart` dan README** walaupun keduanya menahan Kriteria Selesai. Keduanya jatah Orang B dan C hari ini; mengambilnya di hari terakhir akan bentrok dengan pekerjaan mereka dan merusak pembagian Bagian 11.
+- Memindahkan `OfflineBanner` ke filenya sendiri setelah `kandang_screen.dart` kembali melewati 200 baris. Batas Bagian 12 dipakai sebagai pemicu memecah, bukan sebagai angka yang dikira-kira.
+
 ---
 
 ## Log Anggota B
