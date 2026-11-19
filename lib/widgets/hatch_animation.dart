@@ -140,8 +140,8 @@ class _HatchAnimationDialogState extends State<HatchAnimationDialog>
               if (_hatched) ...[
                 Text(
                   widget.isLate
-                      ? '${widget.title} menetas terlambat!'
-                      : '${widget.title} menetas!',
+                      ? '${widget.title} selesai terlambat!'
+                      : '${widget.title} selesai!',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: Colors.white,
@@ -150,7 +150,7 @@ class _HatchAnimationDialogState extends State<HatchAnimationDialog>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Mengeram selama $durationText',
+                  'Lama dikerjakan: $durationText',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: Colors.white70,
                   ),
@@ -167,7 +167,7 @@ class _HatchAnimationDialogState extends State<HatchAnimationDialog>
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Text(
-                      'Menetas terlambat',
+                      'Selesai terlambat',
                       style: TextStyle(color: Colors.white, fontSize: 12),
                     ),
                   ),
@@ -178,8 +178,8 @@ class _HatchAnimationDialogState extends State<HatchAnimationDialog>
                     Navigator.of(context).pop();
                     widget.onDismiss();
                   },
-                  icon: const Icon(Icons.arrow_back),
-                  label: const Text('Lihat Kandang'),
+                  icon: const Icon(Icons.check_circle_outline),
+                  label: const Text('Kembali ke Tugas'),
                   style: FilledButton.styleFrom(
                     backgroundColor: Colors.orange,
                     foregroundColor: Colors.white,

@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../models/task.dart';
 import '../providers/task_provider.dart';
+import '../services/notification_service.dart';
 import '../widgets/egg_widget.dart';
 import '../widgets/hatch_animation.dart';
 import 'task_form_screen.dart';
@@ -18,9 +20,21 @@ class DetailScreen extends StatefulWidget {
 
 class _DetailScreenState extends State<DetailScreen> {
   final _subtaskController = TextEditingController();
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.initialTask.isHatched) {
+      _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
 
   @override
   void dispose() {
+    _ticker?.cancel();
     _subtaskController.dispose();
     super.dispose();
   }
@@ -34,19 +48,19 @@ class _DetailScreenState extends State<DetailScreen> {
     _subtaskController.clear();
   }
 
-  void _confirmHatch(Task task) {
+  void _confirmComplete(Task task) {
     final hasUnfinished = task.subtasks.any((s) => !s.done);
     if (!hasUnfinished) {
-      _executeHatch(task);
+      _executeComplete(task);
       return;
     }
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Tetaskan Sekarang?'),
+        title: const Text('Selesaikan Tugas?'),
         content: const Text(
-          'Masih ada subtask belum selesai. Tetap ingin menetaskan telur ini?',
+          'Masih ada subtask yang belum selesai. Tetap tandai tugas ini selesai?',
         ),
         actions: [
           TextButton(
@@ -56,17 +70,23 @@ class _DetailScreenState extends State<DetailScreen> {
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
-              _executeHatch(task);
+              _executeComplete(task);
             },
-            child: const Text('Tetaskan'),
+            child: const Text('Selesaikan'),
           ),
         ],
       ),
     );
   }
 
-  void _executeHatch(Task task) {
-    context.read<TaskProvider>().hatchTask(task.id);
+  Future<void> _executeComplete(Task task) async {
+    try {
+      await NotificationService.instance.cancel(task);
+    } catch (_) {}
+    if (!mounted) return;
+    await context.read<TaskProvider>().hatchTask(task.id);
+    if (!mounted) return;
+
     HatchAnimationDialog.show(
       context,
       title: task.title,
@@ -78,6 +98,20 @@ class _DetailScreenState extends State<DetailScreen> {
     );
   }
 
+  String _statusLabel(Task task) {
+    if (task.isLateHatch) return 'Selesai terlambat';
+    if (task.isHatched) return 'Selesai';
+    if (task.isRotten) return 'Terlewat';
+    return 'Sedang berjalan';
+  }
+
+  Color _statusColor(Task task, ColorScheme scheme) {
+    if (task.isLateHatch) return Colors.brown;
+    if (task.isHatched) return Colors.green;
+    if (task.isRotten) return scheme.error;
+    return scheme.primary;
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TaskProvider>();
@@ -87,6 +121,7 @@ class _DetailScreenState extends State<DetailScreen> {
     );
     final completedCount = task.subtasks.where((s) => s.done).length;
     final dateFormat = DateFormat('d MMM yyyy, HH:mm');
+    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -95,6 +130,7 @@ class _DetailScreenState extends State<DetailScreen> {
           if (!task.isHatched)
             IconButton(
               icon: const Icon(Icons.edit_outlined),
+              tooltip: 'Edit tugas',
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => TaskFormScreen(task: task)),
@@ -123,6 +159,17 @@ class _DetailScreenState extends State<DetailScreen> {
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
+          const SizedBox(height: 8),
+          Center(
+            child: Chip(
+              label: Text(
+                _statusLabel(task),
+                style: const TextStyle(color: Colors.white, fontSize: 12),
+              ),
+              backgroundColor: _statusColor(task, scheme),
+              visualDensity: VisualDensity.compact,
+            ),
+          ),
           const SizedBox(height: 12),
           Card(
             child: Padding(
@@ -135,11 +182,13 @@ class _DetailScreenState extends State<DetailScreen> {
                       'Deadline',
                       '${dateFormat.format(task.dueAt!)} (${task.remainingLabel ?? ""})',
                     ),
+                  if (task.hatchedAt != null)
+                    _infoRow(
+                      'Selesai pada',
+                      dateFormat.format(task.hatchedAt!),
+                    ),
                   _infoRow('Prioritas', task.priorityLabel),
-                  _infoRow(
-                    task.isHatched ? 'Lama Mengeram' : 'Sedang Dierami',
-                    task.incubationLabel,
-                  ),
+                  _infoRow('Lama dikerjakan', task.incubationLabel),
                 ],
               ),
             ),
@@ -149,7 +198,7 @@ class _DetailScreenState extends State<DetailScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                'Subtask (Retakan Cangkang)',
+                'Subtask',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               Text(
@@ -188,6 +237,14 @@ class _DetailScreenState extends State<DetailScreen> {
               ],
             ),
           const SizedBox(height: 8),
+          if (task.subtasks.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                'Tidak ada subtask.',
+                style: TextStyle(color: Colors.grey[600], fontSize: 13),
+              ),
+            ),
           ...task.subtasks.map(
             (sub) => ListTile(
               contentPadding: EdgeInsets.zero,
@@ -215,9 +272,9 @@ class _DetailScreenState extends State<DetailScreen> {
           const SizedBox(height: 24),
           if (!task.isHatched)
             FilledButton.icon(
-              onPressed: () => _confirmHatch(task),
-              icon: const Icon(Icons.auto_awesome),
-              label: const Text('Tetaskan'),
+              onPressed: () => _confirmComplete(task),
+              icon: const Icon(Icons.check_circle_outline),
+              label: const Text('Selesaikan'),
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.orange,
                 padding: const EdgeInsets.symmetric(vertical: 14),
