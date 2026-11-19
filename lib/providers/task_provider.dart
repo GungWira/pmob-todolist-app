@@ -19,7 +19,11 @@ class TaskProvider extends ChangeNotifier {
   String? get error => _error;
 
   String? _uid;
-  StreamSubscription<List<Task>>? _subscription;
+  StreamSubscription<TaskSnapshot>? _subscription;
+
+  bool _offline = false;
+  bool get offline => _offline;
+  Timer? _offlineTimer;
 
   void listenToTasks(String uid) {
     if (_uid == uid && _subscription != null) return;
@@ -33,11 +37,12 @@ class TaskProvider extends ChangeNotifier {
     _subscription = _taskService
         .tasksStream(uid)
         .listen(
-          (tasks) {
-            _tasks = tasks;
+          (snapshot) {
+            _tasks = snapshot.tasks;
             _loading = false;
             _error = null;
             notifyListeners();
+            _updateOffline(snapshot.fromCache);
           },
           onError: (Object e) {
             _error = 'Gagal memuat tugas: $e';
@@ -52,11 +57,30 @@ class TaskProvider extends ChangeNotifier {
   void stopListening() {
     _subscription?.cancel();
     _subscription = null;
+    _offlineTimer?.cancel();
+    _offlineTimer = null;
+    _offline = false;
     _uid = null;
     _tasks = [];
     _loading = false;
     _error = null;
     notifyListeners();
+  }
+
+  void _updateOffline(bool fromCache) {
+    _offlineTimer?.cancel();
+    if (!fromCache) {
+      if (_offline) {
+        _offline = false;
+        notifyListeners();
+      }
+      return;
+    }
+    _offlineTimer = Timer(const Duration(seconds: 4), () {
+      if (_offline) return;
+      _offline = true;
+      notifyListeners();
+    });
   }
 
   String newSubtaskId() =>
@@ -190,6 +214,7 @@ class TaskProvider extends ChangeNotifier {
   @override
   void dispose() {
     _subscription?.cancel();
+    _offlineTimer?.cancel();
     super.dispose();
   }
 }

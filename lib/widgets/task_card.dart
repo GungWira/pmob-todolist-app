@@ -48,7 +48,7 @@ class TaskCard extends StatelessWidget {
                       children: [
                         _Chip(
                           label: task.priorityLabel,
-                          color: _priorityColor(task.priority),
+                          color: _priorityColor(theme),
                         ),
                         if (task.subtasks.isNotEmpty)
                           _Chip(
@@ -110,11 +110,14 @@ class TaskCard extends StatelessWidget {
     );
   }
 
-  Color _priorityColor(int priority) => switch (priority) {
-    0 => Colors.green,
-    2 => Colors.red,
-    _ => Colors.orange,
-  };
+  Color _priorityColor(ThemeData theme) {
+    final dark = theme.brightness == Brightness.dark;
+    return switch (task.priority) {
+      0 => dark ? Colors.green.shade300 : Colors.green.shade700,
+      2 => dark ? Colors.red.shade300 : Colors.red.shade700,
+      _ => dark ? Colors.orange.shade300 : Colors.orange.shade800,
+    };
+  }
 }
 
 class _Chip extends StatelessWidget {
