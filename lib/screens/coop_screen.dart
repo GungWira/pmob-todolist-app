@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../models/task.dart';
 import '../providers/auth_provider.dart' as app;
 import '../providers/task_provider.dart';
-import '../services/notification_service.dart';
 import '../widgets/task_card.dart';
 import 'history_screen.dart';
 import 'profile_screen.dart';
@@ -124,9 +123,6 @@ class _KandangScreenState extends State<KandangScreen> {
   Future<void> _delete(Task task) async {
     final provider = context.read<TaskProvider>();
     final messenger = ScaffoldMessenger.of(context);
-    try {
-      await NotificationService.instance.cancel(task);
-    } catch (_) {}
     try {
       await provider.deleteTask(task.id);
       messenger.showSnackBar(

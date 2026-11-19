@@ -87,8 +87,12 @@ class TaskProvider extends ChangeNotifier {
     return _taskService.updateTask(_requireUid(), task);
   }
 
-  Future<void> deleteTask(String taskId) {
-    return _taskService.deleteTask(_requireUid(), taskId);
+  Future<void> deleteTask(String taskId) async {
+    final task = _requireTask(taskId);
+    await _taskService.deleteTask(_requireUid(), taskId);
+    try {
+      await NotificationService.instance.cancel(task);
+    } catch (_) {}
   }
 
   Future<void> addSubtask(String taskId, String title) async {
@@ -123,7 +127,11 @@ class TaskProvider extends ChangeNotifier {
   Future<void> hatchTask(String taskId) async {
     final task = _requireTask(taskId);
     if (task.isHatched) return;
-    await updateTask(task.copyWith(hatchedAt: DateTime.now()));
+    final updated = task.copyWith(hatchedAt: DateTime.now());
+    await updateTask(updated);
+    try {
+      await NotificationService.instance.cancel(updated);
+    } catch (_) {}
   }
 
   int generateNotifId() {
