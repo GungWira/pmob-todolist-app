@@ -40,7 +40,12 @@ Format pencatatan per anggota tim (2-3 baris per hari: apa yang dikerjakan, kend
 ### Hari 3 — 18 November 2026
 - **Dikerjakan:** Menyelaraskan branch dengan `main` terbaru (`git pull origin main`). Membangun layar `DetailScreen` utuh (`lib/screens/detail_screen.dart`): menampilkan visual telur besar (`EggWidget`), informasi detail (tanggal dibuat, deadline, prioritas, lama mengeram), daftar subtask interaktif dengan checkbox, tambah subtask inline (maksimal 10), hapus subtask, serta progress bar retakan otomatis. Mengintegrasikan navigasi tap kartu di `KandangScreen` ke `DetailScreen` dan tombol edit ke `TaskFormScreen`.
 - **Kendala:** Menyesuaikan tanda tangan method `addSubtask(taskId, title)` pada `TaskProvider` dari Orang A yang menggenerasi id subtask secara otomatis.
-- **Rencana Besok:** Menyempurnakan tombol Tetaskan, pencatatan `hatchedAt`, durasi pengeraman, animasi menetas (`HatchAnimation`), dan mode read-only untuk telur yang sudah menetas.
+- **Rencana Besok:** Menyempurnakan tombol Selesaikan, pencatatan `hatchedAt`, durasi pengeraman, animasi selesai (`HatchAnimation`), dan mode read-only untuk tugas yang sudah selesai.
+
+### Hari 4 — 19 November 2026
+- **Dikerjakan:** Menyelaraskan seluruh teks antarmuka (*copywriting*) pada `DetailScreen` dan `HatchAnimationDialog` dengan panduan PRD Bagian 1 (bahasa to-do list biasa: "Selesaikan", "Lama dikerjakan", "Selesai terlambat", "Terlewat"). Mengimplementasikan tombol "Selesaikan" dengan dialog konfirmasi, penyambungan ke `TaskProvider.hatchTask` dan pembatalan notifikasi via `NotificationService.instance.cancel`, animasi selesai (`HatchAnimationDialog`), ticker 30 detik untuk pembaruan durasi pengeraman secara berkala, serta mode hanya-baca (*read-only*) untuk tugas yang sudah selesai (input subtask dan tombol aksi disembunyikan/dinonaktifkan).
+- **Kendala:** Tidak ada kendala berarti; seluruh kode terverifikasi bersih dan lolos analisis statis tanpa warning atau error.
+- **Rencana Besok:** Mengembangkan layar Profil (nama, email, tombol Keluar dengan pembatalan notifikasi) dan menuntaskan integrasi akhir sebelum kode dibekukan (*code freeze*).
 
 ---
 

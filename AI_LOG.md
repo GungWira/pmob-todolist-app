@@ -92,6 +92,17 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
   - Menghapus import tak terpakai dan menyesuaikan pemanggilan `addSubtask(task.id, text)` agar serasi dengan skema id unik otomatis dari `TaskProvider`.
   - Memastikan `dart analyze lib` lulus 100% tanpa ada warning maupun error.
 
+### Sesi 4: Penyelesaian Tugas, Animasi Selesai, & Penyelarasan Bahasa (Hari 4)
+- **Prompt:**
+  > "Lakukan git pull origin main, selaraskan seluruh teks antarmuka di DetailScreen dan HatchAnimationDialog sesuai aturan bahasa to-do list biasa pada PRD Bagian 1, implementasikan tombol Selesaikan dengan dialog konfirmasi dan pembatalan notifikasi, serta mode hanya-baca untuk tugas yang sudah selesai."
+- **Hasil AI:**
+  - Copywriting diubah sepenuhnya ke bahasa to-do list: "Selesaikan", "Lama dikerjakan", "Selesai terlambat", "Terlewat", dan "Kembali ke Tugas" tanpa ada kata bertema peternakan di teks UI.
+  - Tombol "Selesaikan" kini memanggil `NotificationService.instance.cancel(task)` dan `TaskProvider.hatchTask(task.id)`, diikuti overlay animasi `HatchAnimationDialog`.
+  - Mode hanya-baca (*read-only*) aktif saat `task.isHatched`: input subtask, tombol edit di AppBar, tombol hapus subtask, dan tombol selesaikan otomatis disembunyikan/dinonaktifkan.
+- **Revisi Mandiri:**
+  - Menambahkan ticker periodic 30 detik untuk memperbarui durasi pengeraman dan sisa deadline secara berkala tanpa rebuild berlebih.
+  - Memverifikasi bahwa seluruh kode lolos `dart analyze lib` tanpa error maupun warning.
+
 ---
 
 ## Orang C — Notifikasi dan History
