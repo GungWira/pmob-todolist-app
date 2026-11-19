@@ -68,3 +68,12 @@ Format pencatatan per anggota tim (2-3 baris per hari: apa yang dikerjakan, kend
 - Terverifikasi di emulator: task uji mendapat alarm 13:06 dan 13:11; setelah `force-stop` PID hilang dan tidak ada alarm aktif, lalu app dibuka lagi dan kedua alarm yang sama muncul kembali dari Firestore. Tidak ada alarm ganda.
 - Kendala: `main` gagal `flutter analyze` karena `DetailScreen` milik Orang B mengimpor `lib/widgets/hatch_animation.dart` yang belum ada. Build dan uji dilakukan dengan stub lokal sementara, lalu stub dihapus agar tidak masuk commit.
 - Rencana besok: membatalkan notifikasi saat telur menetas dan menghapus sisa tombol uji, lalu membangun History dasar.
+
+### Hari 4 — 19 November 2026
+
+- Memusatkan pembatalan notifikasi di `TaskProvider`: `hatchTask()` membatalkan notifikasi setelah `hatchedAt` tersimpan, dan `deleteTask()` membatalkan notifikasi setelah dokumen terhapus. Pemanggilan `cancel()` ganda di `KandangScreen` dihapus.
+- Mengganti layar Riwayat sementara dengan daftar tugas selesai: dikelompokkan per tanggal terbaru, menampilkan jam selesai, lama pengerjaan, dan label "Terlambat". Filter Semua / 7 hari / Bulan ini berjalan di sisi klien, dan tap item membuka Detail hanya-baca. Tombol uji notifikasi di Riwayat dihapus.
+- Menyesuaikan teks notifikasi dengan PRD 8.1 ("Tugas hampir jatuh tempo" dan "Waktunya mengerjakan"), serta menghapus method notifikasi tes yang sudah tidak dipakai.
+- Terverifikasi di emulator: filter 7 hari menampilkan 3 tugas, Bulan ini 4, Semua 5; label "Terlambat" muncul pada tugas yang selesai lewat deadline. Alarm dua tugas aktif turun dari 4 menjadi 2 setelah satu tugas menetas, lalu 0 setelah tugas lain dihapus; relaunch tidak memunculkan alarm untuk tugas selesai/terhapus.
+- Data uji dibuat lewat Firestore REST untuk menguji pengelompokan tanggal dan filter, lalu dihapus kembali. State kosong "Belum ada tugas yang selesai" juga terverifikasi.
+- Rencana besok: streak, rekor tercepat/terlama, grafik 7 hari, dan README.

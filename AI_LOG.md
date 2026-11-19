@@ -128,3 +128,17 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
 - Membungkus penjadwalan per telur dengan `try/catch` agar satu data rusak tidak menggagalkan seluruh proses, dan mengecek `_uid` setelah pembacaan agar hasil pengguna lama tidak dijadwalkan setelah logout.
 - Tidak menambahkan `schedule()` ke `updateTask()` karena method itu juga dipakai saat centang subtask. Penjadwalan tetap dilakukan di Form Telur, dan sinkronisasi massal hanya saat app dibuka.
 - `main` saat itu tidak bisa dianalisis penuh karena `DetailScreen` milik Orang B mengimpor `hatch_animation.dart` yang belum ada. Untuk build dan uji dipakai stub lokal yang tidak di-commit, lalu dihapus.
+
+### Sesi 4: Pembatalan Notifikasi dan Riwayat Dasar (Hari 4)
+
+**Prompt:** Setelah `git pull origin main`, lanjutkan milestone Hari 4 bagian C: batalkan notifikasi saat tugas menetas dan dihapus, lalu bangun Riwayat dasar beserta filter dan label terlambat.
+
+**Hasil:** `TaskProvider.hatchTask()` dan `deleteTask()` sekarang membatalkan notifikasi setelah perubahan Firestore berhasil, sehingga semua pemanggil mendapat perilaku yang sama. Layar `HistoryScreen` diganti menjadi daftar tugas selesai yang dikelompokkan per tanggal, menampilkan jam selesai, lama pengerjaan, dan label "Terlambat", dengan filter Semua / 7 hari / Bulan ini. Tap item membuka `DetailScreen` hanya-baca. Tombol uji notifikasi dan method `showTestNotification()` dihapus, dan teks notifikasi disesuaikan dengan PRD 8.1.
+
+**Revisi manual:**
+- Menaruh pembatalan di provider, bukan di layar, karena Detail dan Riwayat juga bisa menjadi jalur penghapusan/penyelesaian di masa depan. Pemanggilan `cancel()` lama di `KandangScreen` dihapus agar tidak ganda.
+- Memilih filter 7 hari dari awal hari enam hari lalu, bukan 168 jam berjalan, supaya "7 hari" berarti tujuh tanggal kalender termasuk hari ini.
+- Mengurutkan dan mengelompokkan di layar dari satu `List<Task>` provider, tanpa query Firestore tambahan. Data tugas kecil dan stream sudah menyediakan semua yang dibutuhkan.
+- Menampilkan empty state berbeda saat filter kosong tetapi riwayat keseluruhan ada, agar pengguna tahu datanya tidak hilang.
+- Menguji dengan data Firestore REST berisi tanggal hari ini, 3 hari lalu, 10 hari lalu, dan bulan lalu. Hasil filter 7 hari (3 item), Bulan ini (4 item), dan Semua (5 item) sesuai; data uji lalu dihapus.
+- Membuktikan pembatalan lewat `dumpsys alarm`: 4 alarm untuk dua tugas aktif, menjadi 2 setelah satu tugas menetas, lalu 0 setelah tugas kedua dihapus. Relaunch tidak memunculkan alarm untuk tugas yang sudah selesai atau terhapus.
