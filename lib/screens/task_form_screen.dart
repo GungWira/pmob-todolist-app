@@ -149,9 +149,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
         saved = draft.copyWith(id: await provider.addTask(draft));
       }
 
-      final reminderMissed = NotificationService.instance.isReminderMissed(
-        saved,
-      );
+      final note = _scheduleNote(saved);
       try {
         await NotificationService.instance.schedule(saved);
       } catch (_) {}
@@ -160,11 +158,11 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       messenger.showSnackBar(
         SnackBar(
           content: Text(
-            reminderMissed
-                ? 'Tugas disimpan. Waktu pengingat sudah lewat, jadi hanya '
-                      'notifikasi deadline yang dijadwalkan.'
-                : 'Tugas disimpan.',
+            note == null ? 'Tugas disimpan.' : 'Tugas disimpan. $note',
           ),
+          duration: note == null
+              ? const Duration(seconds: 2)
+              : const Duration(seconds: 5),
         ),
       );
     } catch (e) {
@@ -172,6 +170,19 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       setState(() => _saving = false);
       _snack('Gagal menyimpan: $e');
     }
+  }
+
+  String? _scheduleNote(Task task) {
+    final due = task.dueAt;
+    if (due == null) return null;
+    if (!due.isAfter(DateTime.now())) {
+      return 'Deadline sudah lewat, jadi tidak ada notifikasi yang dijadwalkan.';
+    }
+    if (NotificationService.instance.isReminderMissed(task)) {
+      return 'Waktu pengingat sudah lewat, jadi hanya notifikasi deadline '
+          'yang dijadwalkan.';
+    }
+    return null;
   }
 
   void _snack(String message) {
