@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../models/task.dart';
 import '../providers/task_provider.dart';
-import '../services/notification_service.dart';
 import '../widgets/egg_widget.dart';
 import '../widgets/hatch_animation.dart';
 import 'task_form_screen.dart';
@@ -80,18 +79,25 @@ class _DetailScreenState extends State<DetailScreen> {
   }
 
   Future<void> _executeComplete(Task task) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final isLate = task.dueAt != null && DateTime.now().isAfter(task.dueAt!);
+
     try {
-      await NotificationService.instance.cancel(task);
-    } catch (_) {}
-    if (!mounted) return;
-    await context.read<TaskProvider>().hatchTask(task.id);
+      await context.read<TaskProvider>().hatchTask(task.id);
+    } catch (e) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text('Gagal menyelesaikan tugas: $e')),
+      );
+      return;
+    }
     if (!mounted) return;
 
     HatchAnimationDialog.show(
       context,
       title: task.title,
       duration: task.incubationDuration,
-      isLate: task.isLateHatch,
+      isLate: isLate,
       onDismiss: () {
         if (mounted) Navigator.of(context).pop();
       },
@@ -120,7 +126,7 @@ class _DetailScreenState extends State<DetailScreen> {
       orElse: () => widget.initialTask,
     );
     final completedCount = task.subtasks.where((s) => s.done).length;
-    final dateFormat = DateFormat('d MMM yyyy, HH:mm');
+    final dateFormat = DateFormat('d MMM yyyy, HH:mm', 'id_ID');
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
