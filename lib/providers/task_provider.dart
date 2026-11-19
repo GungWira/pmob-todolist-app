@@ -79,6 +79,25 @@ class TaskProvider extends ChangeNotifier {
     return List.unmodifiable(list);
   }
 
+  List<Task> get activeTasks =>
+      coopTasks.where((task) => !task.isRotten).toList();
+
+  List<Task> get overdueTasks =>
+      coopTasks.where((task) => task.isRotten).toList();
+
+  List<Task> get completedTodayTasks {
+    final now = DateTime.now();
+    final list = _tasks.where((task) {
+      final hatchedAt = task.hatchedAt;
+      return hatchedAt != null && _isSameDay(hatchedAt, now);
+    }).toList();
+    list.sort((a, b) => b.hatchedAt!.compareTo(a.hatchedAt!));
+    return List.unmodifiable(list);
+  }
+
+  bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
   Future<String> addTask(Task task) {
     return _taskService.addTask(_requireUid(), task);
   }

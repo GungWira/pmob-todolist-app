@@ -6,6 +6,7 @@ import '../providers/auth_provider.dart' as app;
 import '../providers/task_provider.dart';
 import '../services/notification_service.dart';
 import '../widgets/task_card.dart';
+import '../widgets/today_summary.dart';
 import 'history_screen.dart';
 import 'profile_screen.dart';
 import 'task_form_screen.dart';
@@ -60,12 +61,14 @@ class KandangScreen extends StatefulWidget {
   State<KandangScreen> createState() => _KandangScreenState();
 }
 
-class _KandangScreenState extends State<KandangScreen> {
+class _KandangScreenState extends State<KandangScreen>
+    with WidgetsBindingObserver {
   Timer? _ticker;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted) setState(() {});
     });
@@ -73,8 +76,14 @@ class _KandangScreenState extends State<KandangScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) setState(() {});
   }
 
   String _greeting() {
@@ -170,40 +179,60 @@ class _KandangScreenState extends State<KandangScreen> {
       );
     }
 
-    final tasks = provider.coopTasks;
+    final active = provider.activeTasks;
+    final overdue = provider.overdueTasks;
+    final completedToday = provider.completedTodayTasks;
 
-    return Column(
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 96),
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _greeting(),
-                  style: Theme.of(context).textTheme.titleLarge,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Text(
-                '${tasks.length} tugas berjalan',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Text(
+            _greeting(),
+            style: Theme.of(context).textTheme.titleLarge,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
-        Expanded(
-          child: tasks.isEmpty
-              ? _buildEmpty()
-              : ListView.builder(
-                  padding: const EdgeInsets.only(top: 4, bottom: 88),
-                  itemCount: tasks.length,
-                  itemBuilder: (context, index) =>
-                      _buildDismissible(tasks[index]),
-                ),
+        TodaySummary(
+          completedToday: completedToday,
+          runningCount: active.length + overdue.length,
         ),
+        if (active.isEmpty && overdue.isEmpty)
+          SizedBox(height: 240, child: _buildEmpty()),
+        if (active.isNotEmpty) ...[
+          _sectionHeader('Berjalan'),
+          ...active.map(_buildDismissible),
+        ],
+        if (overdue.isNotEmpty) ...[
+          _sectionHeader('Terlewat', warning: true),
+          ...overdue.map(_buildDismissible),
+        ],
       ],
+    );
+  }
+
+  Widget _sectionHeader(String label, {bool warning = false}) {
+    final theme = Theme.of(context);
+    final color = warning ? theme.colorScheme.error : theme.hintColor;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
+      child: Row(
+        children: [
+          if (warning) ...[
+            Icon(Icons.warning_amber, size: 16, color: color),
+            const SizedBox(width: 6),
+          ],
+          Text(
+            label,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -57,6 +57,21 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
 - Membiarkan `task_form_screen.dart` di 240 baris dan tidak memecahnya lagi. Memisahkan logika simpan dan penjadwalan dari layarnya hanya akan memindahkan kerumitan, bukan mengurangi.
 - Memilih tidak mengubah stream menjadi dua langganan terpisah untuk telur mengeram dan telur busuk. Status telur dihitung, tidak disimpan (Bagian 9), jadi pemisahannya memang pekerjaan sisi klien.
 
+### Sesi 5: Ringkasan Harian dan Tugas Terlewat (Hari 4)
+
+**Prompt:** "Lanjutkan progress hari ini untuk orang A."
+
+**Hasil:** Getter `activeTasks`, `overdueTasks`, `completedTodayTasks`, `lateCompletedToday` di provider; widget `TodaySummary`; tab Tugas dengan dua bagian terpisah; pengamat daur hidup aplikasi; pesan penyimpanan tiga keadaan.
+
+**Revisi manual:**
+- Memilih `CircularProgressIndicator` di dalam `Stack` ketimbang menulis `CustomPainter` untuk cincin progresnya. Hasil visualnya sama, dan Bagian 12 melarang menulis ulang apa yang sudah disediakan Flutter.
+- Membatasi ilustrasi anak ayam pada 8 gambar lalu "+{n}". Tanpa batas, pengguna yang menyelesaikan 20 tugas akan merusak tata letak kartunya.
+- Memakai ikon berbeda untuk tugas yang selesai terlambat, memanfaatkan `isLateHatch` yang sudah ada, supaya informasinya tidak hilang hanya karena copy-nya diseragamkan.
+- Menolak menyimpan hitungan "selesai hari ini" sebagai field di Firestore. Bagian 9 menegaskan status dihitung, tidak disimpan, dan menyimpannya berarti harus ada pekerjaan yang membersihkannya setiap tengah malam.
+- Menambahkan `didChangeAppLifecycleState` walaupun ticker 30 detik sudah menangkap pergantian hari. Bagian 7 meminta hitungan diperbarui saat app kembali aktif, dan menunggu sampai 30 detik dengan angka basi di layar bukan perilaku yang benar.
+- Menurunkan `activeTasks` dan `overdueTasks` dari `coopTasks` yang sudah ada, bukan mengurutkan dua kali. Satu tempat untuk aturan urutan Bagian 7.
+- Menambahkan keadaan ketiga pada pesan penyimpanan. Sebelumnya, menyimpan tugas dengan deadline yang sudah lewat memunculkan pesan "hanya notifikasi deadline yang dijadwalkan", padahal kenyataannya tidak ada notifikasi apa pun yang terjadwal.
+
 ---
 
 ## Log Anggota B
