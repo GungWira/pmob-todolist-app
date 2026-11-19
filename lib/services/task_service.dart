@@ -1,21 +1,29 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/task.dart';
 
+class TaskSnapshot {
+  final List<Task> tasks;
+  final bool fromCache;
+
+  const TaskSnapshot({required this.tasks, required this.fromCache});
+}
+
 class TaskService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   CollectionReference<Map<String, dynamic>> _tasksRef(String uid) =>
       _firestore.collection('users').doc(uid).collection('tasks');
 
-  Stream<List<Task>> tasksStream(String uid) {
-    return _tasksRef(uid)
-        .orderBy('createdAt')
-        .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => Task.fromMap(doc.id, doc.data()))
-              .toList(),
-        );
+  Stream<TaskSnapshot> tasksStream(String uid) {
+    return _tasksRef(uid).orderBy('createdAt').snapshots().map((snapshot) {
+      final tasks = snapshot.docs
+          .map((doc) => Task.fromMap(doc.id, doc.data()))
+          .toList();
+      return TaskSnapshot(
+        tasks: tasks,
+        fromCache: snapshot.metadata.isFromCache,
+      );
+    });
   }
 
   Future<List<Task>> getTasks(String uid) async {
