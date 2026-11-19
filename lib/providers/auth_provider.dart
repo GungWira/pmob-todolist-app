@@ -57,7 +57,6 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       return false;
     } catch (e) {
-      debugPrint('REGISTER ERROR: $e');
       _error = e is TimeoutException
           ? 'Akun dibuat, tapi Firestore tidak merespons. Cek koneksi dan security rules.'
           : 'Gagal mendaftar: $e';
@@ -77,7 +76,6 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      debugPrint('GOOGLE SIGN-IN ERROR: $e');
       _error = _mapGoogleError(e);
       _isLoading = false;
       notifyListeners();

@@ -10,14 +10,10 @@ import 'services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   try {
     await NotificationService.instance.init();
-  } catch (e) {
-    debugPrint('NotificationService init gagal: $e');
-  }
+  } catch (_) {}
   await initializeDateFormatting('id_ID');
   runApp(const KandangTelurApp());
 }
