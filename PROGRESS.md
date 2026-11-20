@@ -94,3 +94,15 @@ Format pencatatan per anggota tim (2-3 baris per hari: apa yang dikerjakan, kend
 - Terverifikasi di emulator: filter 7 hari menampilkan 3 tugas, Bulan ini 4, Semua 5; label "Terlambat" muncul pada tugas yang selesai lewat deadline. Alarm dua tugas aktif turun dari 4 menjadi 2 setelah satu tugas menetas, lalu 0 setelah tugas lain dihapus; relaunch tidak memunculkan alarm untuk tugas selesai/terhapus.
 - Data uji dibuat lewat Firestore REST untuk menguji pengelompokan tanggal dan filter, lalu dihapus kembali. State kosong "Belum ada tugas yang selesai" juga terverifikasi.
 - Rencana besok: streak, rekor tercepat/terlama, grafik 7 hari, dan README.
+
+### Hari 5 — 20 November 2026
+
+- Menambahkan `HistoryStats` di bagian atas Riwayat: streak harian serta rekor tugas tercepat dan terlama. Streak dihitung dari hari ini, atau dari kemarin bila hari ini belum ada tugas selesai. Rekor memakai lama pengerjaan seluruh tugas yang sudah selesai.
+- Merapikan Riwayat memakai `EmptyState` bersama dan `SectionHeader` untuk tanggal. Statistik dan filter disembunyikan saat belum ada riwayat; filter yang kosong menampilkan pesan tersendiri.
+- Menulis README berisi deskripsi aplikasi, fitur, akun demo, cara pakai, cara menjalankan, struktur folder, dan tiga screenshot: Tugas, Detail, serta Riwayat.
+- Membuat akun demo terpisah `demo.kandang@example.com` berisi data contoh agar screenshot bersih tanpa menghapus data akun tes yang sudah ada.
+- Terverifikasi di emulator: streak 3 hari, tercepat 45 mnt, terlama 2 h 2 j. Filter 7 hari menampilkan 4 tugas, Bulan ini 5, dan Semua 6; label "Terlambat" serta Detail hanya-baca dari Riwayat juga sesuai.
+- `flutter analyze` dan `flutter build apk --debug` lulus.
+- Catatan temuan untuk uji silang: Detail tugas selesai masih menampilkan "(Lewat deadline)" bila deadline sudah lewat, meskipun tugas selesai tepat waktu. Ini berada di layar Detail milik Orang B.
+- Grafik 7 hari dan tombol Tunda 10 menit tidak dikerjakan karena termasuk fitur yang dipotong pada rencana pemadatan.
+- Rencana besok: uji silang lintas anggota, uji dua akun, dan finalisasi sebelum kode dibekukan.

@@ -182,3 +182,18 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
 - Menampilkan empty state berbeda saat filter kosong tetapi riwayat keseluruhan ada, agar pengguna tahu datanya tidak hilang.
 - Menguji dengan data Firestore REST berisi tanggal hari ini, 3 hari lalu, 10 hari lalu, dan bulan lalu. Hasil filter 7 hari (3 item), Bulan ini (4 item), dan Semua (5 item) sesuai; data uji lalu dihapus.
 - Membuktikan pembatalan lewat `dumpsys alarm`: 4 alarm untuk dua tugas aktif, menjadi 2 setelah satu tugas menetas, lalu 0 setelah tugas kedua dihapus. Relaunch tidak memunculkan alarm untuk tugas yang sudah selesai atau terhapus.
+
+### Sesi 5: Streak, Rekor, dan README (Hari 5)
+
+**Prompt:** Setelah `git pull origin main`, lanjutkan milestone Hari 5 bagian C: tuntaskan Riwayat dengan streak dan rekor, lalu isi README dengan cara pakai dan screenshot.
+
+**Hasil:** `HistoryStats` menambahkan streak harian, rekor tercepat, dan rekor terlama di atas daftar Riwayat. `HistoryScreen` memakai `EmptyState` dan `SectionHeader` yang sama dengan layar lain, serta menyembunyikan statistik/filter saat belum ada riwayat. README diisi deskripsi aplikasi, fitur, akun demo, cara pakai, cara menjalankan, struktur folder, dan tautan dokumentasi. Tiga screenshot diambil dari emulator: Tugas, Detail, dan Riwayat.
+
+**Revisi manual:**
+- Streak dihitung dari tanggal kalender lokal. Bila hari ini belum punya tugas selesai, hitungan dimulai dari kemarin sesuai PRD Bagian 7, supaya streak tidak langsung putus sebelum hari selesai.
+- Rekor dihitung dari seluruh tugas selesai, bukan dari hasil filter, karena rekor bersifat keseluruhan. Nilainya memakai `Task.incubationDuration` yang sudah dipakai di Detail.
+- Statistik dan filter tidak ditampilkan saat riwayat kosong agar layar kosong tetap sederhana. Saat filter aktif tidak menemukan data, pesan empty state berbeda agar pengguna tahu datanya masih ada.
+- Screenshot memakai akun demo terpisah berisi sembilan tugas contoh. Data screenshot di akun tes dihapus, tetapi tugas lama milik akun tes tidak disentuh.
+- Filter diverifikasi dengan data contoh: 7 hari = 4 tugas, Bulan ini = 5, Semua = 6. Detail dari Riwayat tidak menampilkan tombol edit atau selesaikan.
+- Ditemukan Detail tugas selesai masih menampilkan "(Lewat deadline)" untuk deadline yang sudah lewat meski selesai tepat waktu. Layar itu milik Orang B, jadi dicatat untuk uji silang Hari 6.
+- Grafik 7 hari dan tombol Tunda 10 menit tidak dikerjakan karena sudah dipotong dari rencana pemadatan. `flutter analyze` dan build APK debug tetap lulus.
