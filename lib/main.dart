@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart' as app;
 import 'providers/task_provider.dart';
+import 'providers/settings_provider.dart';
 import 'screens/splash_gate.dart';
 import 'services/notification_service.dart';
 
@@ -27,12 +28,27 @@ class KandangTelurApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => app.AuthProvider()),
         ChangeNotifierProvider(create: (_) => TaskProvider()),
+        ChangeNotifierProvider(create: (_) => SettingsProvider()..init()),
       ],
-      child: MaterialApp(
-        title: 'Kandang Telur',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(colorSchemeSeed: Colors.orange, useMaterial3: true),
-        home: const SplashGate(),
+      child: Consumer<SettingsProvider>(
+        builder: (context, settings, _) {
+          return MaterialApp(
+            title: 'Kandang Telur',
+            debugShowCheckedModeBanner: false,
+            themeMode: settings.themeMode,
+            theme: ThemeData(
+              colorSchemeSeed: Colors.orange,
+              brightness: Brightness.light,
+              useMaterial3: true,
+            ),
+            darkTheme: ThemeData(
+              colorSchemeSeed: Colors.orange,
+              brightness: Brightness.dark,
+              useMaterial3: true,
+            ),
+            home: const SplashGate(),
+          );
+        },
       ),
     );
   }
