@@ -5,6 +5,9 @@ import 'package:provider/provider.dart';
 import '../models/task.dart';
 import '../providers/task_provider.dart';
 import '../widgets/egg_widget.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/history_stats.dart';
+import '../widgets/section_header.dart';
 import 'detail_screen.dart';
 
 enum _HistoryFilter { all, week, month }
@@ -48,12 +51,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     final all = provider.tasks.where((task) => task.isHatched).toList()
       ..sort((a, b) => b.hatchedAt!.compareTo(a.hatchedAt!));
+    if (all.isEmpty) {
+      return const EmptyState(
+        emoji: '🪺',
+        message: 'Belum ada tugas yang selesai',
+      );
+    }
     final tasks = all.where(_matchesFilter).toList();
 
     return Column(
       children: [
+        HistoryStats(tasks: all),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
           child: SegmentedButton<_HistoryFilter>(
             segments: const [
               ButtonSegment(value: _HistoryFilter.all, label: Text('Semua')),
@@ -72,7 +82,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
         ),
         Expanded(
           child: tasks.isEmpty
-              ? _buildEmpty(all.isNotEmpty)
+              ? const EmptyState(
+                  emoji: '🪺',
+                  message: 'Tidak ada tugas selesai pada periode ini',
+                )
               : ListView.builder(
                   padding: const EdgeInsets.only(top: 4, bottom: 24),
                   itemCount: tasks.length,
@@ -88,7 +101,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (showDate) _buildDateHeader(task.hatchedAt!),
+                        if (showDate)
+                          SectionHeader(
+                            label: DateFormat(
+                              'EEEE, d MMMM yyyy',
+                              'id_ID',
+                            ).format(task.hatchedAt!),
+                          ),
                         _buildTaskTile(task),
                       ],
                     );
@@ -115,19 +134,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
       _HistoryFilter.month =>
         hatchedAt.year == now.year && hatchedAt.month == now.month,
     };
-  }
-
-  Widget _buildDateHeader(DateTime date) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-      child: Text(
-        DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(date),
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
   }
 
   Widget _buildTaskTile(Task task) {
@@ -172,28 +178,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ),
               )
             : const Icon(Icons.chevron_right),
-      ),
-    );
-  }
-
-  Widget _buildEmpty(bool hasHistory) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text('🪺', style: TextStyle(fontSize: 64)),
-            const SizedBox(height: 12),
-            Text(
-              hasHistory
-                  ? 'Tidak ada tugas selesai pada periode ini'
-                  : 'Belum ada tugas yang selesai',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ],
-        ),
       ),
     );
   }
