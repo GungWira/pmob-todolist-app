@@ -132,6 +132,18 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
   - Menambahkan ticker periodic 30 detik untuk memperbarui durasi pengeraman dan sisa deadline secara berkala tanpa rebuild berlebih.
   - Memverifikasi bahwa seluruh kode lolos `dart analyze lib` tanpa error maupun warning.
 
+### Sesi 5: Layar Profil Utuh, Mode Gelap, & Default Pengingat (Hari 5 - Code Freeze)
+- **Prompt:**
+  > "Lakukan git pull origin main, selesaikan milestone Hari 5 untuk Orang B: bangun layar Profil lengkap dengan info akun, toggle Dark Mode, dropdown default pengingat terhubung Firestore melalui SettingsProvider, status notifikasi, konfirmasi logout, dan pastikan code freeze siap tanpa error."
+- **Hasil AI:**
+  - `SettingsProvider` diimplementasikan dengan listener `authStateChanges()`, membaca dan menyimpan pengaturan (`darkMode`, `defaultReminderMinutes`) ke dokumen Firestore `users/{uid}`.
+  - `ProfileScreen` dirombak total dari placeholder menjadi UI profil yang rapi dengan `CircleAvatar`, nama, email, SwitchListTile Mode Gelap, dropdown Default Pengingat, info notifikasi, dan tombol dialog konfirmasi sign out.
+  - `main.dart` diperbarui dengan `Consumer<SettingsProvider>` untuk menyetel `themeMode` secara reaktif dan mendukung tema terang & gelap berbasis Material 3 dengan seed orange.
+- **Revisi Mandiri:**
+  - Memastikan `MultiProvider` tetap membungkus `MaterialApp` sehingga `SettingsProvider`, `AuthProvider`, dan `TaskProvider` dapat diakses dari seluruh rute navigasi tanpa `ProviderNotFoundException`.
+  - Mengatur nilai default `defaultReminderMinutes` sebesar 10 menit sesuai PRD jika data belum tersimpan di Firestore.
+  - Memverifikasi hasil kode dengan `dart analyze lib` (0 issues found) dan merapikan format kode dengan `dart format`.
+
 ---
 
 ## Orang C — Notifikasi dan History

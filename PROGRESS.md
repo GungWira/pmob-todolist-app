@@ -59,6 +59,11 @@ Format pencatatan per anggota tim (2-3 baris per hari: apa yang dikerjakan, kend
 - **Kendala:** Tidak ada kendala berarti; seluruh kode terverifikasi bersih dan lolos analisis statis tanpa warning atau error.
 - **Rencana Besok:** Mengembangkan layar Profil (nama, email, tombol Keluar dengan pembatalan notifikasi) dan menuntaskan integrasi akhir sebelum kode dibekukan (*code freeze*).
 
+### Hari 5 — 20 November 2026
+- **Dikerjakan:** Membangun layar Profil (`ProfileScreen` di `lib/screens/profile_screen.dart`) utuh: menampilkan info pengguna (nama, email), toggle Mode Gelap (Dark Mode), dropdown pilihan default pengingat (5, 10, 30, 60 menit), indikator status notifikasi, serta tombol Keluar dari Akun dengan dialog konfirmasi yang memanggil `AuthProvider.signOut()`. Membuat `SettingsProvider` (`lib/providers/settings_provider.dart`) dengan sinkronisasi ke Firestore (`users/{uid}`) untuk persistensi pengaturan `darkMode` dan `defaultReminderMinutes`. Mendaftarkan `SettingsProvider` ke `MultiProvider` di `lib/main.dart` dan menghubungkannya dengan konfigurasi `themeMode` dinamis di `MaterialApp`. Memastikan seluruh fitur Orang B tuntas sebelum kode dibekukan (*code freeze*).
+- **Kendala:** Tidak ada kendala berarti; seluruh kode diuji dan lolos analisis statis `dart analyze lib` tanpa error maupun warning (0 issues).
+- **Rencana Besok:** Hari 6 integrasi menyeluruh, pengujian Kriteria Selesai di perangkat Android fisik bersama tim, dan pengujian isolasi akun.
+
 ---
 
 ## Orang C — Notifikasi dan History
