@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/subtask.dart';
 import '../models/task.dart';
+import '../providers/settings_provider.dart';
 import '../providers/task_provider.dart';
 import '../services/notification_service.dart';
 import '../widgets/task_form_fields.dart';
@@ -33,7 +34,9 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     final task = widget.task;
     _titleController = TextEditingController(text: task?.title ?? '');
     _dueAt = task?.dueAt;
-    _reminderMinutes = task?.reminderMinutes;
+    _reminderMinutes = task == null
+        ? context.read<SettingsProvider>().defaultReminderMinutes
+        : task.reminderMinutes;
     _priority = task?.priority ?? 1;
     _permissionAsked = task?.dueAt != null;
   }

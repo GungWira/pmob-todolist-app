@@ -184,10 +184,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 children: [
                   _infoRow('Dibuat', dateFormat.format(task.createdAt)),
                   if (task.dueAt != null)
-                    _infoRow(
-                      'Deadline',
-                      '${dateFormat.format(task.dueAt!)} (${task.remainingLabel ?? ""})',
-                    ),
+                    _infoRow('Deadline', _deadlineLabel(task, dateFormat)),
                   if (task.hatchedAt != null)
                     _infoRow(
                       'Selesai pada',
@@ -289,6 +286,13 @@ class _DetailScreenState extends State<DetailScreen> {
         ],
       ),
     );
+  }
+
+  String _deadlineLabel(Task task, DateFormat format) {
+    final date = format.format(task.dueAt!);
+    final remaining = task.remainingLabel;
+    if (task.isHatched || remaining == null) return date;
+    return '$date ($remaining)';
   }
 
   Widget _infoRow(String label, String value) {

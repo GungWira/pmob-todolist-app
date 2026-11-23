@@ -209,3 +209,17 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
 - Filter diverifikasi dengan data contoh: 7 hari = 4 tugas, Bulan ini = 5, Semua = 6. Detail dari Riwayat tidak menampilkan tombol edit atau selesaikan.
 - Ditemukan Detail tugas selesai masih menampilkan "(Lewat deadline)" untuk deadline yang sudah lewat meski selesai tepat waktu. Layar itu milik Orang B, jadi dicatat untuk uji silang Hari 6.
 - Grafik 7 hari dan tombol Tunda 10 menit tidak dikerjakan karena sudah dipotong dari rencana pemadatan. `flutter analyze` dan build APK debug tetap lulus.
+
+### Sesi 6: Integrasi dan Bug Bash (Hari 6)
+
+**Prompt:** "lanjutkan progres untuk hari ke 6. jangan lupa pull origin main ya"
+
+**Hasil:** `origin/main` ditarik setelah PR #18 ter-merge, lalu branch `c/finalisasi-day6` dibuat. Uji end-to-end di emulator Android API 37 membuktikan notifikasi deadline dan pengingat H-5 muncul tepat waktu saat app di background, izin `POST_NOTIFICATIONS` diminta di Android 13+, alarm tepat waktu dipakai, dan penjadwalan ulang setelah force-stop menghasilkan empat alarm untuk tiga tugas tanpa duplikasi. Pembatalan notifikasi terverifikasi saat tugas diselesaikan, dihapus, dan saat logout. Uji dua akun menunjukkan data dan alarm tidak bocor antar akun. Dua bug lintas tim diperbaiki: label "(Lewat deadline)" pada Detail tugas selesai dan default pengingat Profil yang belum dipakai Form Tugas.
+
+**Revisi manual:**
+- Memperbaiki label deadline di `DetailScreen` saja, bukan mengubah `Task.remainingLabel`. History memakai `isLateHatch` dan tidak menampilkan sisa waktu, jadi perubahan model akan memperluas dampak tanpa manfaat.
+- Memakai dokumen Firestore REST untuk membuat tugas uji dengan deadline presisi, lalu force-stop dan relaunch. Cara ini menguji jalur `rescheduleAll()` yang sebenarnya tanpa menghabiskan waktu di pemilih tanggal, dan data uji bisa dihapus tepat setelah selesai.
+- Memasang ulang APK agar izin notifikasi kembali belum diberikan, sehingga dialog izin runtime Android 13+ benar-benar teruji. Setelah izin diberikan, alarm tepat waktu tercatat dengan `exactAllowReason=policy_permission`.
+- Menghubungkan `defaultReminderMinutes` dari `SettingsProvider` ke nilai awal Form Tugas. Sebelumnya dropdown Profil tersimpan tetapi tidak pernah memengaruhi form, sehingga fitur default pengingat hanya terlihat aktif.
+- Tidak mengubah status "Pengingat dan deadline aktif" di Profil menjadi pengecekan izin langsung. Itu kosmetik, bukan Kriteria Selesai, dan menambah pembacaan izin asinkron di hari bug bash.
+- Sempat gagal menghapus dua dokumen uji karena URL REST dibangun dari id saja; penghapusan diulang memakai `name` lengkap dari respons daftar. Data demo diverifikasi kembali berisi sembilan tugas sebelum sesi ditutup.
