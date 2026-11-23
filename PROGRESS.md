@@ -111,3 +111,11 @@ Format pencatatan per anggota tim (2-3 baris per hari: apa yang dikerjakan, kend
 - Catatan temuan untuk uji silang: Detail tugas selesai masih menampilkan "(Lewat deadline)" bila deadline sudah lewat, meskipun tugas selesai tepat waktu. Ini berada di layar Detail milik Orang B.
 - Grafik 7 hari dan tombol Tunda 10 menit tidak dikerjakan karena termasuk fitur yang dipotong pada rencana pemadatan.
 - Rencana besok: uji silang lintas anggota, uji dua akun, dan finalisasi sebelum kode dibekukan.
+
+### Hari 6 — 23 November 2026
+
+- **Dikerjakan:** Menarik `main` setelah PR #18 ter-merge, lalu membuat branch `c/finalisasi-day6`. Uji end-to-end di emulator Android API 37: notifikasi deadline "Waktunya mengerjakan" muncul pukul 14:53 tepat saat app di background, pengingat H-5 "Tugas hampir jatuh tempo" muncul pukul 02:55, dan izin runtime `POST_NOTIFICATIONS` di Android 13+ berhasil diminta lewat form. Setelah force-stop dan relaunch, tiga tugas menghasilkan empat alarm tanpa duplikasi; menyelesaikan tugas menghapus alarm pengingat dan deadline-nya, menghapus tugas lewat geser menghapus alarm-nya, dan logout menghapus seluruh alarm.
+- **Uji silang:** Riwayat menampilkan kelompok tanggal, label "Terlambat", filter 7 hari/Bulan ini/Semua, Detail hanya-baca, streak, dan rekor. Ringkasan "Selesai hari ini" berubah dari 0 menjadi 2 setelah dua tugas uji diselesaikan. Isolasi dua akun lolos: akun tes hanya melihat "makan", "Telur contoh 16:24", "Tugas coding", dan "belajar"; data demo tidak terlihat. Data uji dihapus kembali lewat REST, demo kembali 9 tugas dengan rekor 45 mnt / 2 h 2 j.
+- **Perbaikan:** Detail tugas selesai tidak lagi menampilkan "(Lewat deadline)" hanya karena deadline sudah lewat. Form tugas baru kini memakai default pengingat dari Profil (10 menit pada akun demo).
+- **Kendala:** Emulator sempat mati di tengah sesi sehingga uji dilanjutkan setelah boot ulang; data tidak hilang karena bersumber dari Firestore. `flutter analyze` dan `flutter build apk --debug` lulus.
+- **Rencana Besok:** Finalisasi: format, hapus sisa kode mati, lengkapi dokumentasi, build APK release, tag `v1.0`, dan siapkan demo.
