@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 
 import '../models/task.dart';
 import '../providers/task_provider.dart';
-import '../widgets/egg_widget.dart';
+import '../theme/ergon_theme.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/ergon_brand_art.dart';
+import '../widgets/ergon_history_art.dart';
 import '../widgets/history_stats.dart';
 import '../widgets/section_header.dart';
 import 'detail_screen.dart';
@@ -53,8 +55,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
       ..sort((a, b) => b.hatchedAt!.compareTo(a.hatchedAt!));
     if (all.isEmpty) {
       return const EmptyState(
-        emoji: '🪺',
         message: 'Belum ada tugas yang selesai',
+        illustration: ErgonEmptyHistoryArt(size: 96),
       );
     }
     final tasks = all.where(_matchesFilter).toList();
@@ -83,8 +85,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
         Expanded(
           child: tasks.isEmpty
               ? const EmptyState(
-                  emoji: '🪺',
                   message: 'Tidak ada tugas selesai pada periode ini',
+                  illustration: ErgonEmptyHistoryArt(size: 96),
                 )
               : ListView.builder(
                   padding: const EdgeInsets.only(top: 4, bottom: 24),
@@ -137,9 +139,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _buildTaskTile(Task task) {
+    final colors = ErgonColors.of(context);
     final time = DateFormat('HH:mm').format(task.hatchedAt!);
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         onTap: () {
@@ -147,18 +150,25 @@ class _HistoryScreenState extends State<HistoryScreen> {
             MaterialPageRoute(builder: (_) => DetailScreen(initialTask: task)),
           );
         },
-        leading: EggWidget(
-          isHatched: true,
-          isLateHatch: task.isLateHatch,
-          size: 42,
-        ),
+        leading: ErgonMiniChick(isLate: task.isLateHatch, size: 42),
         title: Text(
           task.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+          style: TextStyle(fontWeight: FontWeight.w700, color: colors.ink),
         ),
-        subtitle: Text('Selesai $time • ${task.incubationLabel}'),
+        subtitle: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: 'Selesai $time • '),
+              TextSpan(
+                text: task.incubationLabel,
+                style: ErgonTheme.tabular(const TextStyle()),
+              ),
+            ],
+          ),
+          style: TextStyle(fontSize: 12.5, color: colors.inkSecondary),
+        ),
         trailing: task.isLateHatch
             ? Container(
                 padding: const EdgeInsets.symmetric(
@@ -166,18 +176,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.errorContainer,
+                  color: colors.dangerSoft,
                   borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: colors.dangerBorder),
                 ),
                 child: Text(
                   'Terlambat',
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onErrorContainer,
+                    color: colors.danger,
                     fontSize: 12,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               )
-            : const Icon(Icons.chevron_right),
+            : Icon(Icons.chevron_right, color: colors.inkMuted),
       ),
     );
   }

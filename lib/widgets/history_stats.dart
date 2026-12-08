@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/task.dart';
+import '../theme/ergon_theme.dart';
+import 'ergon_brand_art.dart';
+import 'ergon_history_art.dart';
 
 class HistoryStats extends StatelessWidget {
   final List<Task> tasks;
@@ -9,80 +12,93 @@ class HistoryStats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final colors = ErgonColors.of(context);
     final streak = _streak(tasks);
     final fastest = _fastest(tasks);
     final longest = _longest(tasks);
 
-    return Card(
-      margin: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          const Positioned(top: 0, right: 0, child: ErgonCornerTrim()),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer,
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.local_fire_department,
-                    color: theme.colorScheme.onPrimaryContainer,
-                  ),
+                Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: colors.yolkSoft,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: colors.brandBorder),
+                      ),
+                      alignment: Alignment.center,
+                      child: const ErgonFlameIcon(size: 22),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Streak $streak hari',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: colors.ink,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            streak == 0
+                                ? 'Selesaikan tugas untuk memulai'
+                                : 'Terus selesaikan tugas setiap hari',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: colors.inkSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Streak $streak hari',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _Record(
+                        icon: const ErgonBoltIcon(size: 15),
+                        label: 'Tercepat',
+                        value: fastest,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        streak == 0
-                            ? 'Selesaikan tugas untuk memulai'
-                            : 'Terus selesaikan tugas setiap hari',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.hintColor,
-                        ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _Record(
+                        icon: const ErgonHourglassIcon(size: 15),
+                        label: 'Terlama',
+                        value: longest,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ],
             ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: _Record(
-                    icon: Icons.bolt,
-                    label: 'Tercepat',
-                    value: fastest,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _Record(
-                    icon: Icons.hourglass_bottom,
-                    label: 'Terlama',
-                    value: longest,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -126,7 +142,7 @@ class HistoryStats extends StatelessWidget {
 }
 
 class _Record extends StatelessWidget {
-  final IconData icon;
+  final Widget icon;
   final String label;
   final Duration? value;
 
@@ -134,11 +150,11 @@ class _Record extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final colors = ErgonColors.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
+        color: colors.surfaceMuted,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -146,12 +162,15 @@ class _Record extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 15, color: theme.hintColor),
-              const SizedBox(width: 4),
+              icon,
+              const SizedBox(width: 6),
               Text(
-                label,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.hintColor,
+                label.toUpperCase(),
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                  color: colors.inkMuted,
                 ),
               ),
             ],
@@ -159,8 +178,12 @@ class _Record extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             value == null ? '—' : Task.formatDuration(value!),
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+            style: ErgonTheme.tabular(
+              TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: colors.ink,
+              ),
             ),
           ),
         ],

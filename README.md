@@ -1,6 +1,6 @@
-# Kandang Telur
+# Ergon
 
-Aplikasi to-do list Flutter bertema kandang telur. Tugas berjalan ditampilkan sebagai telur, lalu berubah menjadi anak ayam saat diselesaikan. Data tersimpan di Firestore dan pengingat berjalan sebagai notifikasi lokal di Android.
+Aplikasi to-do list Flutter. Tugas berjalan ditampilkan dengan ilustrasi progres, lalu berubah menjadi penanda selesai saat diselesaikan. Data tersimpan di Firestore dan pengingat berjalan sebagai notifikasi lokal di Android.
 
 ## Screenshot
 

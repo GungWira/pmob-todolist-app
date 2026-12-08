@@ -12,8 +12,8 @@ class NotificationService {
   static final NotificationService instance = NotificationService._();
 
   static const channelId = 'pengingat_telur';
-  static const channelName = 'Pengingat Telur';
-  static const channelDescription = 'Pengingat dan batas waktu telur';
+  static const channelName = 'Pengingat Ergon';
+  static const channelDescription = 'Pengingat dan batas waktu tugas';
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
