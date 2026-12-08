@@ -1,4 +1,4 @@
-# PRD & Milestone: Kandang Telur
+# PRD & Milestone: Ergon (sebelumnya Kandang Telur)
 
 Aplikasi to-do list Flutter. Tim 3 orang, durasi 7 hari.
 
@@ -29,7 +29,7 @@ Yang membedakannya hanya **ilustrasinya**. Progres subtask digambarkan sebagai t
 
 **Nama di kolom kanan tidak diubah.** `hatchedAt` dan `notifId` adalah nama field di Firestore: menggantinya berarti memigrasi data yang sudah ada dan menyentuh file ketiga anggota sekaligus, beberapa hari sebelum kode dibekukan. Nama internal yang bertema bukan masalah karena tidak pernah dibaca pengguna. Bagian 7 dan Bagian 9 karena itu tetap memakai istilah lamanya.
 
-Nama aplikasi yang tampil ke pengguna masih "Kandang Telur" dan **perlu diputuskan tim**, karena itu satu-satunya sisa copy bertema yang paling menonjol.
+Nama aplikasi yang tampil ke pengguna telah diputuskan menjadi **Ergon** (menggantikan nama sementara "Kandang Telur"). Seluruh panduan warna, tipografi, komponen UI, ikon flat 2D, aset telur & anak ayam modern, serta hiasan grafis *geometric shapes* oranye–kuning terdokumentasi di `docs/design-system.html` (buka langsung di browser untuk pratinjau interaktif Light/Dark Mode dan simulasi animasi selesai).
 
 ## 2. Tujuan
 
@@ -254,7 +254,7 @@ service cloud.firestore {
 - **Notifikasi:** `flutter_local_notifications`, `timezone`, `flutter_timezone`.
 - **Lainnya:** `intl` (format tanggal dan durasi), `fl_chart` (grafik).
 - **Offline:** Firestore di Android menyimpan cache lokal secara bawaan, jadi telur tetap bisa dibuat dan dibaca tanpa internet, lalu disinkronkan saat online.
-- **Aset:** generate dengan AI, satu gaya yang sama (telur utuh, retak sedikit, retak banyak, busuk, anak ayam, latar kandang). Cadangan: emoji dan gambar sederhana buatan sendiri.
+- **Aset & Design System:** mengacu penuh pada `docs/design-system.html` (**Ergon Design System v2.1**). Seluruh ikon UI, 7 state telur & anak ayam (`stage0`–`stage3`, `rotten`, `hatched`, `late`), *mini chick badges*, *empty states*, *brand mark*, dan 10 hiasan grafis *Bauhaus geometric shapes* (spektrum oranye `#E85D1A` hingga kuning `#FDE047`) menggunakan gaya **100% Flat 2D Vector** (tanpa ikon 3D, tanpa radial gradient glossy, dan tanpa emoji OS). Implementasi memakai `flutter_svg` atau `CustomPainter`.
 
 ### Setup Firebase (sekali, hari 1, oleh penyetel)
 
@@ -360,6 +360,25 @@ Seluruh penulisan kode selesai di akhir **hari 5**. Hari 6 dan 7 tidak menerima 
 | **Pagi** | Sisa bug. Uji notifikasi di HP bersistem Android 12 ke atas bila ada di antara anggota tim |
 | **Siang** | `dart format .`, hapus kode mati dan komentar sisa. Lengkapi `PROGRESS.md` dan `AI_LOG.md`, pastikan README berisi screenshot |
 | **Sore** | Daftarkan SHA-1 release, build APK release, tag `v1.0`, siapkan akun dan data contoh untuk demo, latihan presentasi |
+
+### Milestone Pembaruan Desain: Ergon Design System v2.1 (1 Milestone per Anggota)
+
+Milestone khusus pembaruan tampilan dan identitas visual aplikasi ke **Ergon** berdasarkan panduan interaktif di `docs/design-system.html`. Fokus milestone ini **murni pada perbaikan desain, konsistensi komponen, ikon flat 2D, aset telur & anak ayam baru, serta hiasan grafis shape oranye–kuning** — tanpa mengubah struktur Firestore maupun logika bisnis di Bagian 7 dan 9.
+
+**Prinsip visual wajib untuk seluruh anggota:**
+- Nama aplikasi tampil di UI: **Ergon** (tetap patuh pada aturan bahasa to-do list netral di Bagian 1).
+- **100% Flat 2D Vector:** hindari ikon 3D, gradasi glossy, dan emoji OS (`🥚🐣🐤🪹🪺💨🌐🔥`).
+- **Spektrum Warna & Hiasan Shape:** gunakan palet **Ergon Orange → Sunlit Yellow** (`#E85D1A`, `#F27B21`, `#F79B26`, `#FBBF24`, `#FDE047`, `#FEF3C7`) dengan kanvas *Warm Canvas* (`#FAF7F2` / Dark `#141210`), kartu *1px hairline border*, font `Plus Jakarta Sans` + `JetBrains Mono` (*tabular-nums*), dan 10 *Bauhaus geometric shapes* sebagai aksen proporsional (*corner trim*, banner auth, dan konfeti selesai).
+
+| Anggota | Milestone Desain (Branch Disarankan) | Lingkup Pekerjaan Spesifik | Definisi Selesai (DoD) |
+| --- | --- | --- | --- |
+| **A: Tema Global, Auth & Tab Tugas** | **Milestone A — Redesign Fondasi Tema, Auth, Beranda & Form** (`a/redesign-ergon`) | 1. Buat tema global Light & Dark Ergon di `lib/main.dart` / `lib/theme/ergon_theme.dart` (warna, tipografi `Plus Jakarta Sans` + `JetBrains Mono`, radius 8/12/16/20px, 1px hairline border, tombol, input, chip).<br>2. Perbarui `SplashGate`, `LoginScreen`, `RegisterScreen`: ganti nama ke **Ergon**, pasang Brand Mark flat 2D, tambahkan banner hiasan shape oranye–kuning di header auth, ganti emoji `🌐` tombol Google dengan ikon SVG Google resmi.<br>3. Redesign `CoopScreen` (bottom navigation bar 3 tab dengan ikon flat 2D), `KandangScreen`, `TodaySummary` (cincin progres, *corner trim* shape oranye–kuning, baris *mini chick* flat 2D), `TaskCard` (berjalan, 100% siap, terlewat), `SectionHeader`, `OfflineBanner`, `EmptyState` Tugas, serta `TaskFormScreen` + `TaskFormFields`. | Tema Light & Dark aktif konsisten; layar Splash, Login, Daftar, Tugas, dan Form sesuai mockup `docs/design-system.html`; tidak ada emoji tersisa di seluruh layar milik A. |
+| **B: Pustaka Aset Flat 2D, Shape Kit, Detail & Profil** | **Milestone B — Aset Flat 2D, Shape Kit, Detail, Animasi & Profil** (`b/redesign-ergon`) | 1. Bangun ulang `EggWidget` ke 7 state **Flat 2D Vector** (`stage0`, `stage1`, `stage2`, `stage3`, `rotten`, `hatched`, `late`) plus varian `miniHatched`, `miniLate`, `ErgonBrandMark`, dan ilustrasi `EmptyState` (Tugas & Riwayat) lewat `flutter_svg` atau `CustomPainter`.<br>2. Buat komponen reusable **Ergon Shape Kit** (`lib/widgets/ergon_shapes.dart`) berisi 10 bentuk geometris oranye–kuning + helper *corner trim* & *shape burst* untuk dipakai bersama A dan C.<br>3. Redesign `DetailScreen` (hero telur flat 2D besar, status chip, kartu metadata bersih, bar progres, checklist subtask modern, tombol CTA `Selesaikan`), `HatchAnimationDialog` (animasi goyang + *shape burst* geometris oranye–kuning + anak ayam flat 2D), dan `ProfileScreen` (kartu profil dengan *corner trim*, grup pengaturan rapi, tombol keluar). | Seluruh 7 state telur/ayam dan 10 hiasan shape tampil tajam di semua ukuran layar (nol 3D, nol emoji); animasi selesai 2 detik berjalan mulus untuk tepat waktu & terlambat; Detail & Profil tampil rapi di Light/Dark Mode. |
+| **C: Tab Riwayat, Statistik, Branding Notifikasi & QA Visual** | **Milestone C — Redesign Riwayat, Statistik, Branding Ergon & Audit Visual** (`c/redesign-ergon`) | 1. Redesign `HistoryStats` (kartu Streak & Rekor dengan *corner trim* shape oranye–kuning, ikon api/petir/jam pasir flat 2D, angka durasi monospace *tabular-nums*) dan `HistoryScreen` (`SegmentedButton` filter modern, header tanggal rapi, kartu riwayat dengan anak ayam flat 2D & badge `Terlambat`, serta `EmptyState` Riwayat flat 2D).<br>2. Perbarui identitas aplikasi dari "Kandang Telur" menjadi **Ergon** pada metadata/label aplikasi (`AndroidManifest.xml`, `web/manifest.json`, nama channel notifikasi bila relevan tanpa mengubah skema `notifId`).<br>3. Lakukan audit QA visual lintas semua 9 layar di Light & Dark Mode pada HP asli (cek kontras, kepatuhan PRD §1, nol emoji/ikon 3D tersisa) lalu perbarui screenshot terbaru di `docs/screenshots/` dan `README.md`. | Tab Riwayat & Statistik sesuai `docs/design-system.html`; label aplikasi & notifikasi konsisten memakai **Ergon**; screenshot terbaru di `docs/screenshots/` dan `README.md` terbarui tanpa bug layout di Light/Dark Mode. |
+
+**Titik pertemuan Milestone Desain (agar paralel tanpa saling blokir):**
+- **Hari pertama milestone:** **A** merge `ergon_theme.dart` lebih dulu ke `main`, dan **B** merge kontrak widget `EggWidget` + `ergon_shapes.dart` (minimal stub/versi awal) ke `main`, agar A, B, dan C langsung memakai token warna, aset flat 2D, dan shape kit yang sama.
+- Semua perubahan dikerjakan lewat branch masing-masing (`a/redesign-ergon`, `b/redesign-ergon`, `c/redesign-ergon`) lalu digabung ke `main` lewat Pull Request.
 
 ### Yang dipotong dari rencana 14 hari
 
