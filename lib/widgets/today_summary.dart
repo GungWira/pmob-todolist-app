@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/task.dart';
+import '../theme/ergon_theme.dart';
+import 'ergon_brand_art.dart';
 
 class TodaySummary extends StatelessWidget {
   static const _maxIcons = 8;
@@ -15,106 +17,187 @@ class TodaySummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final colors = ErgonColors.of(context);
     final done = completedToday.length;
     final total = done + runningCount;
     final lateCount = completedToday.where((task) => task.isLateHatch).length;
     final progress = total == 0 ? 0.0 : done / total;
+    final percent = (progress * 100).round();
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          const Positioned(top: 0, right: 0, child: ErgonCornerTrim()),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  width: 64,
-                  height: 64,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      CircularProgressIndicator(
-                        value: progress,
-                        strokeWidth: 7,
-                        backgroundColor:
-                            theme.colorScheme.surfaceContainerHighest,
+                Row(
+                  children: [
+                    SizedBox(
+                      width: 60,
+                      height: 60,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          SizedBox(
+                            width: 60,
+                            height: 60,
+                            child: CircularProgressIndicator(
+                              value: progress,
+                              strokeWidth: 6.5,
+                              strokeCap: StrokeCap.round,
+                              color: colors.brand,
+                              backgroundColor: colors.surfaceMuted,
+                            ),
+                          ),
+                          Text(
+                            '$done/$total',
+                            style: ErgonTheme.tabular(
+                              TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: colors.ink,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        '$done/$total',
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Selesai hari ini',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: colors.ink,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            total == 0
+                                ? 'Belum ada tugas hari ini'
+                                : '$done dari $total tugas tuntas',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: colors.inkSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (total > 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.brandSoft,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          '$percent%',
+                          style: ErgonTheme.tabular(
+                            TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: colors.brand,
+                            ),
+                          ),
                         ),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                if (done > 0) ...[
+                  const SizedBox(height: 14),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.canvasSubtle,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: _buildIconRow(colors),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      runningCount == 0
+                          ? 'Tidak ada tugas yang berjalan'
+                          : '$runningCount tugas masih berjalan',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: colors.inkSecondary,
+                      ),
+                    ),
+                    if (lateCount > 0)
                       Text(
-                        'Selesai hari ini',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
+                        '$lateCount terlambat',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: colors.danger,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        total == 0
-                            ? 'Belum ada tugas hari ini'
-                            : '$done dari $total tugas',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
+                  ],
                 ),
               ],
             ),
-            if (done > 0) ...[const SizedBox(height: 14), _buildIconRow(theme)],
-            const SizedBox(height: 10),
-            Text(
-              runningCount == 0
-                  ? 'Tidak ada tugas yang berjalan'
-                  : '$runningCount tugas masih berjalan',
-              style: theme.textTheme.bodySmall,
-            ),
-            if (lateCount > 0)
-              Text(
-                '$lateCount di antaranya selesai terlambat',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.error,
-                ),
-              ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildIconRow(ThemeData theme) {
+  Widget _buildIconRow(ErgonColors colors) {
     final shown = completedToday.take(_maxIcons).toList();
     final hidden = completedToday.length - shown.length;
 
     return Wrap(
       spacing: 6,
-      runSpacing: 4,
+      runSpacing: 6,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         for (final task in shown)
-          Text(
-            task.isLateHatch ? '🐤' : '🐣',
-            style: const TextStyle(fontSize: 26),
-          ),
+          ErgonMiniChick(isLate: task.isLateHatch, size: 28),
         if (hidden > 0)
-          Text(
-            '+$hidden',
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.hintColor,
-              fontWeight: FontWeight.w700,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: colors.border),
+            ),
+            child: Text(
+              '+$hidden',
+              style: ErgonTheme.tabular(
+                TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                  color: colors.inkSecondary,
+                ),
+              ),
             ),
           ),
       ],

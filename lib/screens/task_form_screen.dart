@@ -5,6 +5,7 @@ import '../models/task.dart';
 import '../providers/settings_provider.dart';
 import '../providers/task_provider.dart';
 import '../services/notification_service.dart';
+import '../theme/ergon_theme.dart';
 import '../widgets/task_form_fields.dart';
 
 class TaskFormScreen extends StatefulWidget {
@@ -196,14 +197,27 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = ErgonColors.of(context);
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEdit ? 'Edit Tugas' : 'Tugas Baru'),
         actions: [
-          IconButton(
-            onPressed: _saving ? null : _save,
-            icon: const Icon(Icons.check),
-            tooltip: 'Simpan',
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FilledButton(
+              onPressed: _saving ? null : _save,
+              style: FilledButton.styleFrom(
+                backgroundColor: colors.brandSoft,
+                foregroundColor: colors.brand,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                minimumSize: const Size(0, 36),
+                shape: const StadiumBorder(),
+              ),
+              child: const Text('Simpan', style: TextStyle(fontSize: 13)),
+            ),
           ),
         ],
       ),
@@ -213,7 +227,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
             TitleField(controller: _titleController),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             DeadlineTile(
               dueAt: _dueAt,
               onPick: _pickDeadline,
@@ -222,8 +236,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 _reminderMinutes = null;
               }),
             ),
-            const Divider(),
-            const SizedBox(height: 8),
+            const SizedBox(height: 14),
             ReminderDropdown(
               value: _reminderMinutes,
               enabled: _dueAt != null,
@@ -235,7 +248,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               onChanged: (value) => setState(() => _priority = value),
             ),
             if (!_isEdit) ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
               SubtaskInputList(
                 controllers: _subtaskControllers,
                 onAdd: () => setState(

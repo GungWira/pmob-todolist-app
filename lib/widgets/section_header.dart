@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/ergon_theme.dart';
 
 class SectionHeader extends StatelessWidget {
   final String label;
@@ -8,21 +9,23 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = warning ? theme.colorScheme.error : theme.hintColor;
+    final colors = ErgonColors.of(context);
+    final color = warning ? colors.danger : colors.inkMuted;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 4),
       child: Row(
         children: [
           if (warning) ...[
-            Icon(Icons.warning_amber, size: 16, color: color),
+            Icon(Icons.warning_amber_rounded, size: 15, color: color),
             const SizedBox(width: 6),
           ],
           Text(
-            label,
-            style: theme.textTheme.labelLarge?.copyWith(
+            label.toUpperCase(),
+            style: TextStyle(
               color: color,
-              fontWeight: FontWeight.w700,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.6,
             ),
           ),
         ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../theme/ergon_theme.dart';
 
 class TitleField extends StatelessWidget {
   final TextEditingController controller;
@@ -15,7 +16,6 @@ class TitleField extends StatelessWidget {
       decoration: const InputDecoration(
         labelText: 'Judul tugas',
         hintText: 'Misalnya: Kerjakan laporan STQA',
-        border: OutlineInputBorder(),
       ),
       validator: (value) {
         final text = (value ?? '').trim();
@@ -42,23 +42,46 @@ class DeadlineTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final due = dueAt;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: const Icon(Icons.event),
-      title: const Text('Deadline'),
-      subtitle: Text(
-        due == null
-            ? 'Tidak diisi'
-            : DateFormat('d MMM yyyy, HH:mm', 'id_ID').format(due),
+    final colors = ErgonColors.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.border, width: 1.5),
       ),
-      trailing: due == null
-          ? null
-          : IconButton(
-              icon: const Icon(Icons.clear),
-              tooltip: 'Hapus deadline',
-              onPressed: onClear,
-            ),
-      onTap: onPick,
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: Icon(
+          Icons.event_rounded,
+          color: due == null ? colors.inkMuted : colors.brand,
+        ),
+        title: Text(
+          'Deadline',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: colors.inkSecondary,
+          ),
+        ),
+        subtitle: Text(
+          due == null
+              ? 'Tidak diisi'
+              : DateFormat('d MMM yyyy, HH:mm', 'id_ID').format(due),
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: due == null ? FontWeight.w500 : FontWeight.w700,
+            color: due == null ? colors.inkMuted : colors.brand,
+          ),
+        ),
+        trailing: due == null
+            ? Icon(Icons.chevron_right_rounded, color: colors.inkMuted)
+            : IconButton(
+                icon: Icon(Icons.close_rounded, color: colors.inkMuted),
+                tooltip: 'Hapus deadline',
+                onPressed: onClear,
+              ),
+        onTap: onPick,
+      ),
     );
   }
 }
@@ -79,6 +102,7 @@ class ReminderDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = ErgonColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -86,7 +110,6 @@ class ReminderDropdown extends StatelessWidget {
           initialValue: value,
           decoration: const InputDecoration(
             labelText: 'Pengingat sebelum deadline',
-            border: OutlineInputBorder(),
           ),
           items: options
               .map(
@@ -102,10 +125,10 @@ class ReminderDropdown extends StatelessWidget {
         ),
         if (!enabled)
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: 6, left: 2),
             child: Text(
               'Pengingat hanya bisa dipilih bila deadline diisi.',
-              style: Theme.of(context).textTheme.bodySmall,
+              style: TextStyle(fontSize: 12, color: colors.inkMuted),
             ),
           ),
       ],
@@ -125,19 +148,31 @@ class PriorityPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = ErgonColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Prioritas', style: Theme.of(context).textTheme.labelLarge),
+        Text(
+          'Prioritas',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: colors.inkSecondary,
+          ),
+        ),
         const SizedBox(height: 8),
-        SegmentedButton<int>(
-          segments: const [
-            ButtonSegment(value: 0, label: Text('Kecil')),
-            ButtonSegment(value: 1, label: Text('Sedang')),
-            ButtonSegment(value: 2, label: Text('Besar')),
-          ],
-          selected: {value},
-          onSelectionChanged: (values) => onChanged(values.first),
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<int>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: 0, label: Text('Kecil')),
+              ButtonSegment(value: 1, label: Text('Sedang')),
+              ButtonSegment(value: 2, label: Text('Besar')),
+            ],
+            selected: {value},
+            onSelectionChanged: (values) => onChanged(values.first),
+          ),
         ),
       ],
     );
@@ -158,17 +193,22 @@ class SubtaskInputList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = ErgonColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Subtask awal (opsional)',
-          style: Theme.of(context).textTheme.labelLarge,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: colors.inkSecondary,
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         for (var i = 0; i < controllers.length; i++)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: 10),
             child: Row(
               children: [
                 Expanded(
@@ -178,12 +218,15 @@ class SubtaskInputList extends StatelessWidget {
                     decoration: InputDecoration(
                       labelText: 'Subtask ${i + 1}',
                       counterText: '',
-                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ),
+                const SizedBox(width: 6),
                 IconButton(
-                  icon: const Icon(Icons.remove_circle_outline),
+                  icon: Icon(
+                    Icons.remove_circle_outline_rounded,
+                    color: colors.inkMuted,
+                  ),
                   tooltip: 'Hapus subtask',
                   onPressed: () => onRemove(i),
                 ),
@@ -191,15 +234,23 @@ class SubtaskInputList extends StatelessWidget {
             ),
           ),
         if (controllers.length < 10)
-          TextButton.icon(
-            onPressed: onAdd,
-            icon: const Icon(Icons.add),
-            label: const Text('Tambah subtask'),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.tonalIcon(
+              onPressed: onAdd,
+              style: FilledButton.styleFrom(
+                backgroundColor: colors.brandSoft,
+                foregroundColor: colors.brand,
+                side: BorderSide(color: colors.brandBorder),
+              ),
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: const Text('Tambah subtask'),
+            ),
           )
         else
           Text(
             'Satu tugas maksimal 10 subtask.',
-            style: Theme.of(context).textTheme.bodySmall,
+            style: TextStyle(fontSize: 12, color: colors.inkMuted),
           ),
       ],
     );

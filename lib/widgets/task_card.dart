@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/task.dart';
+import '../theme/ergon_theme.dart';
 import 'egg_widget.dart';
 
 class TaskCard extends StatelessWidget {
@@ -10,23 +11,42 @@ class TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final colors = ErgonColors.of(context);
     final remaining = task.remainingLabel;
     final rotten = task.isRotten;
+    final ready = !rotten && task.crackStage == 3;
+    final doneSubtasks = task.subtasks.where((s) => s.done).length;
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    final borderColor = rotten
+        ? colors.dangerBorder
+        : ready
+        ? colors.brandBorder
+        : colors.border;
+    final bgColor = rotten
+        ? Color.alphaBlend(
+            colors.dangerSoft.withValues(alpha: 0.4),
+            colors.surface,
+          )
+        : colors.surface;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderColor),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
               EggWidget(
                 crackStage: task.crackStage,
                 isRotten: rotten,
-                size: 56,
+                size: 52,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -37,8 +57,11 @@ class TaskCard extends StatelessWidget {
                       task.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: colors.ink,
+                        letterSpacing: -0.15,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -48,15 +71,20 @@ class TaskCard extends StatelessWidget {
                       children: [
                         _Chip(
                           label: task.priorityLabel,
-                          color: _priorityColor(theme),
+                          fg: _priorityFg(colors),
+                          bg: _priorityBg(colors),
                         ),
                         if (task.subtasks.isNotEmpty)
                           _Chip(
-                            label:
-                                '${task.subtasks.where((s) => s.done).length}/'
-                                '${task.subtasks.length}',
-                            color: theme.colorScheme.secondary,
-                            icon: Icons.checklist,
+                            label: ready
+                                ? '$doneSubtasks/${task.subtasks.length} Siap'
+                                : '$doneSubtasks/${task.subtasks.length}',
+                            fg: ready ? colors.brand : colors.inkSecondary,
+                            bg: ready ? colors.brandSoft : colors.surfaceMuted,
+                            border: ready ? null : colors.border,
+                            icon: ready
+                                ? Icons.check_rounded
+                                : Icons.checklist_rounded,
                           ),
                       ],
                     ),
@@ -64,11 +92,11 @@ class TaskCard extends StatelessWidget {
                     Row(
                       children: [
                         Icon(
-                          rotten ? Icons.warning_amber : Icons.schedule,
+                          rotten
+                              ? Icons.warning_amber_rounded
+                              : Icons.schedule_rounded,
                           size: 14,
-                          color: rotten
-                              ? theme.colorScheme.error
-                              : theme.hintColor,
+                          color: rotten ? colors.danger : colors.inkMuted,
                         ),
                         const SizedBox(width: 4),
                         Expanded(
@@ -76,26 +104,29 @@ class TaskCard extends StatelessWidget {
                             remaining ?? 'Tanpa deadline',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: rotten
-                                  ? theme.colorScheme.error
-                                  : theme.hintColor,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: rotten ? colors.danger : colors.inkMuted,
                               fontWeight: rotten
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
                             ),
                           ),
                         ),
                         Icon(
-                          Icons.hourglass_bottom,
-                          size: 14,
-                          color: theme.hintColor,
+                          Icons.hourglass_bottom_rounded,
+                          size: 13,
+                          color: colors.inkMuted,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 3),
                         Text(
                           task.incubationLabel,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.hintColor,
+                          style: ErgonTheme.tabular(
+                            TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: colors.inkMuted,
+                            ),
                           ),
                         ),
                       ],
@@ -110,44 +141,60 @@ class TaskCard extends StatelessWidget {
     );
   }
 
-  Color _priorityColor(ThemeData theme) {
-    final dark = theme.brightness == Brightness.dark;
+  Color _priorityFg(ErgonColors colors) {
     return switch (task.priority) {
-      0 => dark ? Colors.green.shade300 : Colors.green.shade700,
-      2 => dark ? Colors.red.shade300 : Colors.red.shade700,
-      _ => dark ? Colors.orange.shade300 : Colors.orange.shade800,
+      0 => colors.success,
+      2 => colors.danger,
+      _ => colors.warning,
+    };
+  }
+
+  Color _priorityBg(ErgonColors colors) {
+    return switch (task.priority) {
+      0 => colors.successSoft,
+      2 => colors.dangerSoft,
+      _ => colors.warningSoft,
     };
   }
 }
 
 class _Chip extends StatelessWidget {
   final String label;
-  final Color color;
+  final Color fg;
+  final Color bg;
+  final Color? border;
   final IconData? icon;
 
-  const _Chip({required this.label, required this.color, this.icon});
+  const _Chip({
+    required this.label,
+    required this.fg,
+    required this.bg,
+    this.border,
+    this.icon,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+        border: border != null ? Border.all(color: border!) : null,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 12, color: color),
-            const SizedBox(width: 3),
+            Icon(icon, size: 12, color: fg),
+            const SizedBox(width: 4),
           ],
           Text(
             label,
             style: TextStyle(
               fontSize: 11,
-              color: color,
-              fontWeight: FontWeight.w600,
+              color: fg,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],

@@ -8,6 +8,7 @@ import 'providers/task_provider.dart';
 import 'providers/settings_provider.dart';
 import 'screens/splash_gate.dart';
 import 'services/notification_service.dart';
+import 'theme/ergon_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,19 +34,11 @@ class KandangTelurApp extends StatelessWidget {
       child: Consumer<SettingsProvider>(
         builder: (context, settings, _) {
           return MaterialApp(
-            title: 'Kandang Telur',
+            title: 'Ergon',
             debugShowCheckedModeBanner: false,
             themeMode: settings.themeMode,
-            theme: ThemeData(
-              colorSchemeSeed: Colors.orange,
-              brightness: Brightness.light,
-              useMaterial3: true,
-            ),
-            darkTheme: ThemeData(
-              colorSchemeSeed: Colors.orange,
-              brightness: Brightness.dark,
-              useMaterial3: true,
-            ),
+            theme: ErgonTheme.light,
+            darkTheme: ErgonTheme.dark,
             home: const SplashGate(),
           );
         },
