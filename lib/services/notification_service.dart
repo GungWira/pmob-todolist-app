@@ -18,6 +18,11 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   bool _initialized = false;
+  bool _permissionPrompted = false;
+
+  bool get hasPromptedPermission => _permissionPrompted;
+
+  void markPermissionPrompted() => _permissionPrompted = true;
 
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
       .resolvePlatformSpecificImplementation<
@@ -60,7 +65,13 @@ class NotificationService {
     return tz.getLocation('Etc/UTC');
   }
 
+  Future<bool> areNotificationsEnabled() async {
+    final enabled = await _android?.areNotificationsEnabled();
+    return enabled ?? false;
+  }
+
   Future<bool> requestPermission() async {
+    _permissionPrompted = true;
     final granted = await _android?.requestNotificationsPermission();
     return granted ?? true;
   }

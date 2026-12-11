@@ -25,7 +25,6 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   int? _reminderMinutes;
   int _priority = 1;
   bool _saving = false;
-  bool _permissionAsked = false;
 
   bool get _isEdit => widget.task != null;
 
@@ -39,7 +38,6 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
         ? context.read<SettingsProvider>().defaultReminderMinutes
         : task.reminderMinutes;
     _priority = task?.priority ?? 1;
-    _permissionAsked = task?.dueAt != null;
   }
 
   @override
@@ -79,8 +77,23 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   }
 
   Future<void> _askNotificationPermission() async {
-    if (_permissionAsked) return;
-    _permissionAsked = true;
+    final settings = context.read<SettingsProvider>();
+    final notif = NotificationService.instance;
+    if (settings.notificationPrompted || notif.hasPromptedPermission) return;
+
+    try {
+      if (await notif.areNotificationsEnabled()) {
+        notif.markPermissionPrompted();
+        await settings.markNotificationPrompted();
+        return;
+      }
+    } catch (_) {}
+
+    if (!mounted) return;
+    notif.markPermissionPrompted();
+    await settings.markNotificationPrompted();
+    if (!mounted) return;
+
     final proceed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -103,7 +116,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     );
     if (proceed != true) return;
     try {
-      await NotificationService.instance.requestPermission();
+      await notif.requestPermission();
     } catch (_) {}
   }
 
