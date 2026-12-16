@@ -16,8 +16,13 @@ import 'detail_screen.dart';
 import 'task_form_screen.dart';
 
 const _kandangEmpty = EmptyState(
-  illustration: ErgonEmptyTasksArt(size: 100),
-  message: 'Belum ada tugas, tambah tugas pertamamu',
+  illustration: ErgonEmptyTasksArt(size: 92),
+  message: 'Daftar tugas yang berjalan akan tampil di sini',
+);
+
+const _kandangAllDone = EmptyState(
+  illustration: ErgonEmptyTasksArt(size: 92),
+  message: 'Semua tugas hari ini sudah tuntas',
 );
 
 class KandangScreen extends StatefulWidget {
@@ -196,15 +201,16 @@ class _KandangScreenState extends State<KandangScreen>
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        if (completedToday.isNotEmpty ||
-            active.isNotEmpty ||
-            overdue.isNotEmpty)
-          TodaySummary(
-            completedToday: completedToday,
-            runningCount: active.length + overdue.length,
-          ),
+        TodaySummary(
+          completedToday: completedToday,
+          runningCount: active.length + overdue.length,
+          onCreateTask: _openForm,
+        ),
         if (active.isEmpty && overdue.isEmpty)
-          const SizedBox(height: 320, child: _kandangEmpty),
+          SizedBox(
+            height: 240,
+            child: completedToday.isEmpty ? _kandangEmpty : _kandangAllDone,
+          ),
         if (active.isNotEmpty) ...[
           SectionHeader(label: 'Berjalan · ${active.length}'),
           ...active.map(_buildDismissible),
