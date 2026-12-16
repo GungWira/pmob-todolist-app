@@ -144,6 +144,16 @@ Pencatatan prompt penting, output AI, dan revisi mandiri sesuai ketentuan PRD Ba
   - Mengatur nilai default `defaultReminderMinutes` sebesar 10 menit sesuai PRD jika data belum tersimpan di Firestore.
   - Memverifikasi hasil kode dengan `dart analyze lib` (0 issues found) dan merapikan format kode dengan `dart format`.
 
+### Sesi 6: Redesign Ergon Design System v2.1 (Detail & Profil)
+- **Prompt:**
+  > "Pull dari main, baca PRD terbaru tentang Ergon Design System v2.1, lalu implementasikan redesign sesuai scope Orang B."
+- **Hasil AI:**
+  - `DetailScreen` diperbarui memakai `ErgonColors.of(context)`, `ErgonTheme.tabular` untuk durasi & jumlah subtask, kartu metadata berbingkai 1px, progress bar rounded, dan tile subtask modern.
+  - `ProfileScreen` diperbarui memakai kartu profil dengan `ErgonCornerTrim`, avatar inisial, kartu pengaturan berkelompok dengan pembatas hairline, dropdown pengingat, badge status notifikasi aktif, dan tombol keluar bergaya `dangerSoft`.
+- **Revisi Mandiri:**
+  - Memastikan tidak menduplikasi aset flat 2D (`EggWidget`, `HatchAnimationDialog`, `ErgonCornerTrim`) yang sudah ter-merge di `main` agar tidak memicu konflik.
+  - Memverifikasi hasil akhir dengan `dart format` dan `flutter analyze lib` (0 error, 0 warning).
+
 ---
 
 ## Orang C — Notifikasi dan History
