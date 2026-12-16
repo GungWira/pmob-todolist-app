@@ -64,6 +64,10 @@ Format pencatatan per anggota tim (2-3 baris per hari: apa yang dikerjakan, kend
 - **Kendala:** Tidak ada kendala berarti; seluruh kode diuji dan lolos analisis statis `dart analyze lib` tanpa error maupun warning (0 issues).
 - **Rencana Besok:** Hari 6 integrasi menyeluruh, pengujian Kriteria Selesai di perangkat Android fisik bersama tim, dan pengujian isolasi akun.
 
+### Redesign Ergon v2.1 — Milestone B
+- **Dikerjakan:** Memperbarui `DetailScreen` (`lib/screens/detail_screen.dart`) dan `ProfileScreen` (`lib/screens/profile_screen.dart`) mengikuti Ergon Design System v2.1 (`ErgonColors`, `ErgonTheme.tabular`, `ErgonCornerTrim`, kartu 1px hairline border, chip status/prioritas, checklist subtask modern, serta grup pengaturan & tombol keluar bergaya Ergon Light/Dark Mode). Memastikan seluruh aset `EggWidget` dan `HatchAnimationDialog` selaras tanpa warna hardcoded bawaan Material.
+- **Kendala:** Tidak ada; seluruh perubahan diformat dengan `dart format` dan lolos `flutter analyze lib` (0 error, 0 warning).
+
 ---
 
 ## Orang C — Notifikasi dan History
