@@ -14,6 +14,30 @@
       },
       "oauth_client": [
         {
+          "client_id": "464607355136-481gufl8a7g2qoufvtnn1mhr955cassh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.todolistapp",
+            "certificate_hash": "cbb25b4def9b08ab53af3e22f1e6f604eae9b239"
+          }
+        },
+        {
+          "client_id": "464607355136-6pssuajbl3d9oaiupgsl2rff617411uv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.todolistapp",
+            "certificate_hash": "e4b5a8345904a8871a3fcd16c91a041969a0c77d"
+          }
+        },
+        {
+          "client_id": "464607355136-oml2fn2tmsfb4vpjpc6bqpd8h4krnvp8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.todolistapp",
+            "certificate_hash": "7e62a7087b7a8298dad6b12e28c3127b9453ccfd"
+          }
+        },
+        {
           "client_id": "464607355136-o0keh05clls0c4k62vd0h5lai8h9270l.apps.googleusercontent.com",
           "client_type": 3
         }
